@@ -3,3 +3,5 @@
 !.env.example
 .ipynb_checkpoints/
 basal_iris_cache/
+basal_cache/
+__pycache__/
