@@ -23,6 +23,9 @@ class ExperimentConfig:
     threshold_grid: tuple[float, ...] = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
     cascade_mix: float = 0.5
 
+    # Recalibration of the TDM on budget rows (extension beyond the plan).
+    calibration_C: float = 1.0
+
     def __post_init__(self) -> None:
         if max(self.budgets) > self.pool_size:
             raise ValueError("Every budget must fit in the labelled pool.")

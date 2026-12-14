@@ -18,7 +18,8 @@ import pandas as pd
 
 from .config import ExperimentConfig
 from .data import TabularDataset, draw_few_shot_split, make_folds
-from .ensembles import ConfidenceCascade, TDMFeatureClassifier, WeightedAveraging
+from .ensembles import (ConfidenceCascade, TDMCalibrator, TDMFeatureClassifier, WeightedAveraging,
+                        calibrated_out_of_fold)
 from .metrics import evaluate
 from .models import TabularClassifier, check_available
 from .tdm import TDMProvider, TDMScores
@@ -99,6 +100,13 @@ class ExperimentRunner:
         if tdm_test is not None:
             add(None, "standalone", tdm_test.probabilities, uses_tdm=True,
                 tdm_call_rate=1.0, latency_s=tdm_latency)
+            # TDM recalibrated on the budget rows. Out-of-fold version for tuning,
+            # full-budget version for the test set.
+            p_tdm_b = tdm_train.probabilities
+            cal_oof = calibrated_out_of_fold(p_tdm_b, y_b, folds, cfg.calibration_C)
+            cal_test = TDMCalibrator(cfg.calibration_C).fit(p_tdm_b, y_b).transform(tdm_test.probabilities)
+            add(None, "calibrated", cal_test, uses_tdm=True, tdm_call_rate=1.0, latency_s=tdm_latency)
+            tdm_variants = {"": (p_tdm_b, tdm_test.probabilities), "_cal": (cal_oof, cal_test)}
 
         for name in cfg.standalone_models:
             clf, fit_s = self._fit(name, ds, seed, X_b, y_b)
@@ -108,18 +116,19 @@ class ExperimentRunner:
                 continue
 
             oof = self.out_of_fold(name, ds, seed, X_b, y_b, folds)
-            ensembles = {
-                "equal_avg": WeightedAveraging(weight=cfg.equal_weight),
-                "weighted_avg": WeightedAveraging(grid=cfg.weight_grid),
-                "cascade": ConfidenceCascade(grid=cfg.threshold_grid, mix=cfg.cascade_mix),
-            }
-            for method, ensemble in ensembles.items():
-                ensemble.fit(y_b, oof, tdm_train.probabilities)
-                out = ensemble.predict(p_tab, tdm_test.probabilities)
-                param = ensemble.threshold_ if method == "cascade" else ensemble.weight_
-                add(name, method, out.probabilities, uses_tdm=True, param=param,
-                    val_log_loss=ensemble.val_log_loss_, tdm_call_rate=out.tdm_call_rate,
-                    latency_s=tab_latency + out.tdm_call_rate * tdm_latency, fit_s=fit_s)
+            for suffix, (p_tdm_val, p_tdm_test) in tdm_variants.items():
+                ensembles = {
+                    "equal_avg": WeightedAveraging(weight=cfg.equal_weight),
+                    "weighted_avg": WeightedAveraging(grid=cfg.weight_grid),
+                    "cascade": ConfidenceCascade(grid=cfg.threshold_grid, mix=cfg.cascade_mix),
+                }
+                for method, ensemble in ensembles.items():
+                    ensemble.fit(y_b, oof, p_tdm_val)
+                    out = ensemble.predict(p_tab, p_tdm_test)
+                    param = ensemble.threshold_ if method == "cascade" else ensemble.weight_
+                    add(name, method + suffix, out.probabilities, uses_tdm=True, param=param,
+                        val_log_loss=ensemble.val_log_loss_, tdm_call_rate=out.tdm_call_rate,
+                        latency_s=tab_latency + out.tdm_call_rate * tdm_latency, fit_s=fit_s)
 
             started = time.perf_counter()
             featured = TDMFeatureClassifier(self._classifier(name, ds, seed))

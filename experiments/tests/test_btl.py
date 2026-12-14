@@ -76,6 +76,18 @@ def test_tuning_tie_breaks_towards_fewer_tdm_calls():
     assert cascade.threshold_ == 0.5 and cascade.predict(p, p).tdm_call_rate == 0.0
 
 
+def test_calibrator_fixes_shifted_tdm():
+    from btl import TDMCalibrator
+    from btl.metrics import log_loss
+    rng = np.random.default_rng(0)
+    y = (rng.random(400) < 0.3).astype(int)
+    score = np.clip(0.75 + 0.2 * (y - 0.5) + rng.normal(0, 0.05, 400), 0.01, 0.99)  # informative, biased to 1
+    p = np.column_stack([1 - score, score])
+    cal = TDMCalibrator().fit(p[:200], y[:200]).transform(p[200:])
+    assert log_loss(y[200:], cal) < log_loss(y[200:], p[200:]) - 0.2
+    assert abs(cal[:, 1].mean() - y[200:].mean()) < 0.1
+
+
 def test_metrics():
     y = np.array([0, 1])
     perfect = evaluate(y, np.array([[1.0, 0.0], [0.0, 1.0]]))
@@ -99,7 +111,7 @@ def test_pipeline_binary_and_multiclass(tmp_path=None):
 
     results = ExperimentRunner(SMALL, tdm=tdm, results_path=out).run([binary, multi])
     # binary: 4 budgets; multiclass: budget 8 infeasible -> 3 budgets
-    per_budget = 1 + 3 + 4  # TDM + 3 standalone + 4 LightGBM combinations
+    per_budget = 2 + 3 + 7  # TDM raw + calibrated, 3 standalone, 7 LightGBM combinations
     assert len(results) == 3 * (4 + 3) * per_budget
     assert results[["log_loss", "brier", "balanced_accuracy"]].notna().all().all()
     weighted = results[results.method == "weighted_avg"]
@@ -124,7 +136,7 @@ def test_pipeline_with_tabpfn():
                               ensemble_models=("tabpfn",))
     ds, p = synthetic("toy_tabpfn", 2, n=300)
     results = ExperimentRunner(config, tdm=PrecomputedTDM({"toy_tabpfn": p})).run([ds])
-    assert len(results) == 1 + 1 + 4
+    assert len(results) == 2 + 1 + 7
     assert results[["log_loss", "brier", "balanced_accuracy"]].notna().all().all()
 
 

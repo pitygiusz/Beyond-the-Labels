@@ -87,6 +87,92 @@ class ConfidenceCascade:
         return confidence_cascade(p_tab, p_tdm, self.threshold_, self.mix)
 
 
+class TDMCalibrator:
+    """Recalibrates zero-shot TDM probabilities on labelled rows.
+
+    L2-regularised (multinomial) logistic regression on log p_tdm. The intercept
+    corrects a shifted prior (e.g. a TDM that over-predicts one class); when the
+    TDM carries no signal, the output shrinks towards the class frequencies.
+    Fit it only on rows whose labels the method is allowed to see.
+    """
+
+    def __init__(self, C: float = 1.0, eps: float = 1e-4) -> None:
+        self.C = C
+        self.eps = eps
+
+    def _features(self, p_tdm: np.ndarray) -> np.ndarray:
+        return np.log(np.clip(np.asarray(p_tdm, dtype=float), self.eps, 1.0))
+
+    def fit(self, p_tdm: np.ndarray, y: np.ndarray) -> "TDMCalibrator":
+        from sklearn.linear_model import LogisticRegression
+        self.n_classes_ = np.asarray(p_tdm).shape[1]
+        self.model_ = LogisticRegression(C=self.C, max_iter=5000).fit(self._features(p_tdm), np.asarray(y, int))
+        return self
+
+    def transform(self, p_tdm: np.ndarray) -> np.ndarray:
+        raw = self.model_.predict_proba(self._features(p_tdm))
+        out = np.zeros((len(raw), self.n_classes_))
+        out[:, self.model_.classes_] = raw
+        return out
+
+
+class IdentityPriorCalibrator:
+    """Temperature-and-bias recalibration shrunk towards leaving the TDM unchanged.
+
+    p_cal = softmax(t * log p_tdm + b), fitted by penalised log likelihood with
+    penalty ``strength * ((t - 1)^2 + |b|^2)``. With few labelled rows the TDM is
+    left almost as it is; with more rows a shifted prior (b) or an over- or
+    under-confident TDM (t) is corrected, down to t = 0 (ignore the TDM).
+    """
+
+    def __init__(self, strength: float = 1.0, eps: float = 1e-4) -> None:
+        self.strength = strength
+        self.eps = eps
+
+    def _logits(self, p_tdm: np.ndarray) -> np.ndarray:
+        return np.log(np.clip(np.asarray(p_tdm, dtype=float), self.eps, 1.0))
+
+    @staticmethod
+    def _softmax(z: np.ndarray) -> np.ndarray:
+        z = z - z.max(axis=1, keepdims=True)
+        e = np.exp(z)
+        return e / e.sum(axis=1, keepdims=True)
+
+    def fit(self, p_tdm: np.ndarray, y: np.ndarray) -> "IdentityPriorCalibrator":
+        from scipy.optimize import minimize
+        z, y = self._logits(p_tdm), np.asarray(y, dtype=int)
+        k = z.shape[1]
+        onehot = np.eye(k)[y]
+
+        def objective(theta):
+            t, b = theta[0], theta[1:]
+            p = self._softmax(t * z + b)
+            nll = -np.sum(np.log(np.clip(p[np.arange(len(y)), y], 1e-15, 1)))
+            grad_z = p - onehot  # d nll / d logits
+            grad = np.concatenate([[np.sum(grad_z * z)], grad_z.sum(axis=0)])
+            penalty = self.strength * ((t - 1) ** 2 + np.sum(b ** 2))
+            grad_pen = 2 * self.strength * np.concatenate([[t - 1], b])
+            return nll + penalty, grad + grad_pen
+
+        theta0 = np.concatenate([[1.0], np.zeros(k)])
+        res = minimize(objective, theta0, jac=True, method="L-BFGS-B",
+                       bounds=[(0.0, None)] + [(None, None)] * k)
+        self.temperature_, self.bias_ = float(res.x[0]), res.x[1:]
+        return self
+
+    def transform(self, p_tdm: np.ndarray) -> np.ndarray:
+        return self._softmax(self.temperature_ * self._logits(p_tdm) + self.bias_)
+
+
+def calibrated_out_of_fold(p_tdm: np.ndarray, y: np.ndarray,
+                           folds: list[tuple[np.ndarray, np.ndarray]], C: float = 1.0) -> np.ndarray:
+    """Calibrated TDM probabilities where each row's calibrator never saw its label."""
+    out = np.full(np.asarray(p_tdm).shape, np.nan)
+    for train_pos, val_pos in folds:
+        out[val_pos] = TDMCalibrator(C).fit(p_tdm[train_pos], y[train_pos]).transform(p_tdm[val_pos])
+    return out
+
+
 def tdm_feature_block(p_tdm: np.ndarray) -> np.ndarray:
     """Binary: one column with p(positive). Multiclass: one column per class."""
     p_tdm = np.asarray(p_tdm, dtype=float)

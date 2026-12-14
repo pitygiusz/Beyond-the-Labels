@@ -1,7 +1,7 @@
 """Beyond the Labels: typed decision models + tabular classifiers for few-shot learning."""
 from .config import ExperimentConfig
 from .data import FewShotSplit, TabularDataset, allocate_counts, draw_few_shot_split, make_folds
-from .ensembles import (CombinedPrediction, ConfidenceCascade, TDMFeatureClassifier, WeightedAveraging,
+from .ensembles import (CombinedPrediction, ConfidenceCascade, TDMCalibrator, TDMFeatureClassifier, WeightedAveraging,
                         confidence_cascade, weighted_average)
 from .metrics import evaluate
 from .models import MODEL_REGISTRY, TabularClassifier, export_tabpfn_token
@@ -13,7 +13,7 @@ from .tdm import (TDM_CLIENTS, BasalClient, BasalTDM, DecisionClient, DecisionTD
 __all__ = [
     "BasalClient", "BasalTDM", "DecisionClient", "DecisionTDM", "JevClient", "TDM_CLIENTS", "TDMError", "CombinedPrediction", "ConfidenceCascade", "ExperimentConfig",
     "ExperimentRunner", "FewShotSplit", "MODEL_REGISTRY", "PrecomputedTDM", "RowSerializer",
-    "TDMFeatureClassifier", "TDMScores", "TabularClassifier", "TabularDataset", "TabularPreprocessor",
+    "TDMCalibrator", "TDMFeatureClassifier", "TDMScores", "TabularClassifier", "TabularDataset", "TabularPreprocessor",
     "WeightedAveraging", "allocate_counts", "confidence_cascade", "draw_few_shot_split", "evaluate", "export_tabpfn_token",
     "load_api_key", "make_folds", "weighted_average",
 ]

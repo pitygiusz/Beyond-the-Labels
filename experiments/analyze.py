@@ -19,7 +19,7 @@ LOWER_IS_BETTER = {"log_loss": True, "brier": True, "balanced_accuracy": False}
 
 def method_label(row) -> str:
     if pd.isna(row["tabular"]):
-        return "TDM"
+        return "TDM" if row["method"] == "standalone" else f"TDM_{row['method']}"
     return row["tabular"] if row["method"] == "standalone" else f"{row['tabular']}+{row['method']}"
 
 

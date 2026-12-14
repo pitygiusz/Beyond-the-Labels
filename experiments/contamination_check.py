@@ -1,0 +1,127 @@
+"""Perturbation test for row-level memorisation of benchmark data by the TDM.
+
+    python contamination_check.py --datasets adult bank titanic
+
+Every test row is scored three times: as in the benchmark (cached from the main
+run), with small changes to continuous values (semantics kept, exact row gone),
+and with the feature order shuffled (format-sensitivity control). A model that
+memorised rows should get systematically worse on the jittered copies; format
+sensitivity alone changes answers without a systematic loss in quality.
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+
+from btl import TDM_CLIENTS, DecisionTDM, RowSerializer, TabularDataset, load_api_key
+from btl.metrics import evaluate
+
+HERE = Path(__file__).resolve().parent
+SEED = 2026
+
+# Continuous columns that get jittered; counts and categories stay as they are.
+JITTER = {
+    "adult": {"age": "age", "fnlwgt": "relative", "capital_gain": "relative", "capital_loss": "relative",
+              "hours_per_week": "unit"},
+    "bank": {"age": "age", "balance": "relative", "duration": "relative", "day": "day", "pdays": "relative"},
+    "titanic": {"Age": "age", "Fare": "relative"},
+}
+
+
+def jitter_frame(X: pd.DataFrame, spec: dict[str, str], rng: np.random.Generator) -> pd.DataFrame:
+    X = X.copy()
+    n = len(X)
+    for column, kind in spec.items():
+        values = X[column].astype(float)
+        step = rng.choice([-1.0, 1.0], size=n)
+        if kind == "age":
+            new = (values + step).where(values >= 2, values)  # infants keep their age
+        elif kind == "unit":
+            new = values + step
+        elif kind == "day":
+            new = np.clip(values + step, 1, 31)
+        else:  # relative: 2-5 % up or down, rounded like the source; zeros and -1 codes kept
+            factor = 1 + step * rng.uniform(0.02, 0.05, size=n)
+            decimals = 2 if (values.dropna() % 1 != 0).any() else 0
+            new = (values * factor).round(decimals)
+            new = new.where(values > 0, values)
+        X[column] = new.where(values.notna())
+    return X
+
+
+def shuffled_texts(ds: TabularDataset, X: pd.DataFrame, rng: np.random.Generator) -> list[str]:
+    serializer = RowSerializer(ds.feature_labels, ds.context)
+    texts = []
+    for row in X.to_dict(orient="records"):
+        items = list(row.items())
+        order = rng.permutation(len(items))
+        texts.append(serializer({k: v for k, v in (items[i] for i in order)}))
+    return texts
+
+
+def summarise(name: str, variant: str, y: np.ndarray, base: np.ndarray, other: np.ndarray,
+              rng: np.random.Generator, n_boot: int = 2000) -> dict:
+    m_base, m_other = evaluate(y, base), evaluate(y, other)
+    idx = np.arange(len(y))
+    ll = lambda p, i: -np.mean(np.log(np.clip(p[i, y[i]], 1e-15, 1)))
+    diffs = []
+    for _ in range(n_boot):
+        i = rng.choice(idx, size=len(idx))
+        diffs.append(ll(other, i) - ll(base, i))
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    row = {
+        "dataset": name, "variant": variant, "n": len(y),
+        "log_loss_orig": m_base["log_loss"], "log_loss_new": m_other["log_loss"],
+        "delta_log_loss": m_other["log_loss"] - m_base["log_loss"], "delta_ci_low": lo, "delta_ci_high": hi,
+        "bal_acc_orig": m_base["balanced_accuracy"], "bal_acc_new": m_other["balanced_accuracy"],
+        "flip_rate": float(np.mean(base.argmax(1) != other.argmax(1))),
+        "mean_abs_dp": float(np.mean(np.abs(base[:, 1] - other[:, 1]))),
+    }
+    if base.shape[1] == 2:
+        row["auc_orig"], row["auc_new"] = roc_auc_score(y, base[:, 1]), roc_auc_score(y, other[:, 1])
+    return row
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data-dir", type=Path, default=HERE / "data" / "processed")
+    parser.add_argument("--datasets", nargs="+", default=list(JITTER))
+    parser.add_argument("--tdm", choices=sorted(TDM_CLIENTS), default="jev")
+    parser.add_argument("--cache-dir", type=Path, default=HERE / "tdm_cache")
+    parser.add_argument("--out", type=Path, default=HERE / "results" / "contamination_check.csv")
+    parser.add_argument("--max-workers", type=int, default=8)
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    client_cls = TDM_CLIENTS[args.tdm]
+    client = client_cls(api_key=load_api_key(HERE / ".env", client_cls.key_env), cache_dir=args.cache_dir)
+    tdm = DecisionTDM(client, max_workers=args.max_workers)
+    rows = []
+    for name in args.datasets:
+        ds = TabularDataset.from_directory(args.data_dir / name)
+        rng = np.random.default_rng(SEED)
+        positions = np.arange(len(ds.X_test))
+        base = tdm.scores(ds, "test", positions).probabilities
+        jittered = jitter_frame(ds.X_test, JITTER[name], rng)
+        serializer = RowSerializer(ds.feature_labels, ds.context)
+        p_jitter = tdm.score_texts([serializer(r) for r in jittered.to_dict(orient="records")],
+                                   ds.task_instructions, ds.class_names, f"{name}/jitter").probabilities
+        p_shuffle = tdm.score_texts(shuffled_texts(ds, ds.X_test, rng), ds.task_instructions,
+                                    ds.class_names, f"{name}/shuffle").probabilities
+        rows.append(summarise(name, "jitter", ds.y_test, base, p_jitter, rng))
+        rows.append(summarise(name, "shuffle", ds.y_test, base, p_shuffle, rng))
+    result = pd.DataFrame(rows)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    result.to_csv(args.out, index=False)
+    pd.set_option("display.width", 220)
+    print(result.round(3).to_string(index=False))
+    logging.info("TDM API calls: %d, reported cost: %.6f credits.", client.api_calls, client.total_cost)
+
+
+if __name__ == "__main__":
+    main()
