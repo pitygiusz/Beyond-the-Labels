@@ -38,6 +38,10 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true", help="Use cached TDM answers only; no API calls.")
     parser.add_argument("--cache-dir", type=Path, default=HERE / "tdm_cache")
     parser.add_argument("--max-workers", type=int, default=8, help="Parallel TDM requests.")
+    parser.add_argument("--calibrator", choices=["identity", "logistic"], default=defaults.calibrator,
+                        help="Recalibration of the TDM on budget rows.")
+    parser.add_argument("--predictions-dir", type=Path, default=None,
+                        help="Where to store per-run probabilities (default: results/predictions/<out name>).")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -46,7 +50,9 @@ def main() -> None:
     if ensemble_models is None:
         ensemble_models = [m for m in defaults.ensemble_models if m in args.models]
     config = replace(defaults, seeds=tuple(args.seeds), budgets=tuple(args.budgets),
-                     standalone_models=tuple(args.models), ensemble_models=tuple(ensemble_models))
+                     standalone_models=tuple(args.models), ensemble_models=tuple(ensemble_models),
+                     calibrator=args.calibrator)
+    predictions_dir = args.predictions_dir or args.out.parent / "predictions" / args.out.stem
 
     tdm, client = None, None
     if not args.no_tdm:
@@ -62,7 +68,7 @@ def main() -> None:
             logging.info("%s (%s) answered the availability check.", client.name, client.model)
         tdm = DecisionTDM(client, max_workers=args.max_workers)
 
-    runner = ExperimentRunner(config, tdm=tdm, results_path=args.out)
+    runner = ExperimentRunner(config, tdm=tdm, results_path=args.out, predictions_dir=predictions_dir)
     for name in args.datasets:
         runner.run_dataset(TabularDataset.from_directory(args.data_dir / name))
     if client is not None:

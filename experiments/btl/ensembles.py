@@ -164,12 +164,22 @@ class IdentityPriorCalibrator:
         return self._softmax(self.temperature_ * self._logits(p_tdm) + self.bias_)
 
 
-def calibrated_out_of_fold(p_tdm: np.ndarray, y: np.ndarray,
-                           folds: list[tuple[np.ndarray, np.ndarray]], C: float = 1.0) -> np.ndarray:
+def make_calibrator(kind: str = "identity", strength: float = 1.0):
+    """``identity``: IdentityPriorCalibrator(strength); ``logistic``: TDMCalibrator(C=strength)."""
+    if kind == "identity":
+        return IdentityPriorCalibrator(strength)
+    if kind == "logistic":
+        return TDMCalibrator(strength)
+    raise ValueError(f"Unknown calibrator {kind!r}.")
+
+
+def calibrated_out_of_fold(p_tdm: np.ndarray, y: np.ndarray, folds: list[tuple[np.ndarray, np.ndarray]],
+                           kind: str = "identity", strength: float = 1.0) -> np.ndarray:
     """Calibrated TDM probabilities where each row's calibrator never saw its label."""
     out = np.full(np.asarray(p_tdm).shape, np.nan)
     for train_pos, val_pos in folds:
-        out[val_pos] = TDMCalibrator(C).fit(p_tdm[train_pos], y[train_pos]).transform(p_tdm[val_pos])
+        calibrator = make_calibrator(kind, strength).fit(p_tdm[train_pos], y[train_pos])
+        out[val_pos] = calibrator.transform(p_tdm[val_pos])
     return out
 
 

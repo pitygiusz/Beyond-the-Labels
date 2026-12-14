@@ -18,8 +18,8 @@ import pandas as pd
 
 from .config import ExperimentConfig
 from .data import TabularDataset, draw_few_shot_split, make_folds
-from .ensembles import (ConfidenceCascade, TDMCalibrator, TDMFeatureClassifier, WeightedAveraging,
-                        calibrated_out_of_fold)
+from .ensembles import (ConfidenceCascade, TDMFeatureClassifier, WeightedAveraging, calibrated_out_of_fold,
+                        make_calibrator)
 from .metrics import evaluate
 from .models import TabularClassifier, check_available
 from .tdm import TDMProvider, TDMScores
@@ -35,12 +35,14 @@ RESULT_COLUMNS = [
 
 class ExperimentRunner:
     def __init__(self, config: ExperimentConfig = ExperimentConfig(), tdm: TDMProvider | None = None,
-                 model_params: dict[str, dict] | None = None, results_path: str | Path | None = None) -> None:
+                 model_params: dict[str, dict] | None = None, results_path: str | Path | None = None,
+                 predictions_dir: str | Path | None = None) -> None:
         check_available(config.standalone_models)
         self.config = config
         self.tdm = tdm
         self.model_params = model_params or {}
         self.results_path = Path(results_path) if results_path else None
+        self.predictions_dir = Path(predictions_dir) if predictions_dir else None
         self._done = self._load_done()
 
     # ------------------------------------------------------------------ public
@@ -87,6 +89,10 @@ class ExperimentRunner:
         base = {"dataset": ds.name, "seed": seed, "budget": budget, "n_train": len(idx)}
         tdm_name = self.tdm.name if self.tdm is not None else None
         records = []
+        fold_of_row = np.empty(len(idx), dtype=int)
+        for f, (_, val_pos) in enumerate(folds):
+            fold_of_row[val_pos] = f
+        saved = {"budget_index": idx, "y_budget": y_b, "y_test": ds.y_test, "fold_of_row": fold_of_row}
 
         def add(tabular, method, proba, *, uses_tdm, param=None, val_log_loss=None,
                 tdm_call_rate=0.0, latency_s=float("nan"), fit_s=float("nan")):
@@ -103,8 +109,10 @@ class ExperimentRunner:
             # TDM recalibrated on the budget rows. Out-of-fold version for tuning,
             # full-budget version for the test set.
             p_tdm_b = tdm_train.probabilities
-            cal_oof = calibrated_out_of_fold(p_tdm_b, y_b, folds, cfg.calibration_C)
-            cal_test = TDMCalibrator(cfg.calibration_C).fit(p_tdm_b, y_b).transform(tdm_test.probabilities)
+            cal_oof = calibrated_out_of_fold(p_tdm_b, y_b, folds, cfg.calibrator, cfg.calibration_strength)
+            calibrator = make_calibrator(cfg.calibrator, cfg.calibration_strength).fit(p_tdm_b, y_b)
+            cal_test = calibrator.transform(tdm_test.probabilities)
+            saved.update(tdm_budget=p_tdm_b, tdm_test=tdm_test.probabilities)
             add(None, "calibrated", cal_test, uses_tdm=True, tdm_call_rate=1.0, latency_s=tdm_latency)
             tdm_variants = {"": (p_tdm_b, tdm_test.probabilities), "_cal": (cal_oof, cal_test)}
 
@@ -112,10 +120,12 @@ class ExperimentRunner:
             clf, fit_s = self._fit(name, ds, seed, X_b, y_b)
             p_tab, tab_latency = self._predict(clf, ds.X_test)
             add(name, "standalone", p_tab, uses_tdm=False, latency_s=tab_latency, fit_s=fit_s)
+            saved[f"test_{name}"] = p_tab
             if tdm_test is None or name not in cfg.ensemble_models:
                 continue
 
             oof = self.out_of_fold(name, ds, seed, X_b, y_b, folds)
+            saved[f"oof_{name}"] = oof
             for suffix, (p_tdm_val, p_tdm_test) in tdm_variants.items():
                 ensembles = {
                     "equal_avg": WeightedAveraging(weight=cfg.equal_weight),
@@ -139,7 +149,19 @@ class ExperimentRunner:
             feat_latency = (time.perf_counter() - started) / max(len(ds.X_test), 1)
             add(name, "tdm_feature", p_feat, uses_tdm=True, tdm_call_rate=1.0,
                 latency_s=feat_latency + tdm_latency, fit_s=feat_fit_s)
+            saved[f"test_{name}_tdm_feature"] = p_feat
+        self._save_predictions(ds.name, seed, budget, saved)
         return records
+
+    def _save_predictions(self, dataset: str, seed: int, budget: int, arrays: dict) -> None:
+        """One .npz per (dataset, seed, budget): budget rows, folds, TDM and classifier probabilities.
+
+        New ways of combining the models can then be evaluated without retraining.
+        """
+        if self.predictions_dir is None:
+            return
+        self.predictions_dir.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(self.predictions_dir / f"{dataset}_seed{seed}_budget{budget}.npz", **arrays)
 
     def out_of_fold(self, name: str, ds: TabularDataset, seed: int, X: pd.DataFrame, y: np.ndarray,
                     folds: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:

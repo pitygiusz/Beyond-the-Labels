@@ -24,7 +24,9 @@ class ExperimentConfig:
     cascade_mix: float = 0.5
 
     # Recalibration of the TDM on budget rows (extension beyond the plan).
-    calibration_C: float = 1.0
+    # "identity": temperature + bias shrunk towards the raw TDM; "logistic": L2 logistic regression.
+    calibrator: str = "identity"
+    calibration_strength: float = 1.0
 
     def __post_init__(self) -> None:
         if max(self.budgets) > self.pool_size:

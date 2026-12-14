@@ -88,6 +88,19 @@ def test_calibrator_fixes_shifted_tdm():
     assert abs(cal[:, 1].mean() - y[200:].mean()) < 0.1
 
 
+def test_identity_calibrator_keeps_a_good_tdm_and_drops_a_useless_one():
+    from btl.ensembles import IdentityPriorCalibrator
+    from btl.metrics import log_loss
+    rng = np.random.default_rng(1)
+    y = (rng.random(64) < 0.5).astype(int)
+    good = np.column_stack([np.where(y == 1, 0.1, 0.9), np.where(y == 1, 0.9, 0.1)])
+    cal = IdentityPriorCalibrator().fit(good[:8], y[:8])
+    assert cal.temperature_ > 0.7 and log_loss(y, cal.transform(good)) < 0.2  # 8 rows: TDM kept
+    useless = np.tile([0.05, 0.95], (64, 1))
+    cal = IdentityPriorCalibrator().fit(useless, y)
+    assert abs(cal.transform(useless)[:, 1].mean() - y.mean()) < 0.1  # shrunk to the class rate
+
+
 def test_metrics():
     y = np.array([0, 1])
     perfect = evaluate(y, np.array([[1.0, 0.0], [0.0, 1.0]]))
@@ -109,7 +122,7 @@ def test_pipeline_binary_and_multiclass(tmp_path=None):
     multi, p_multi = synthetic("toy_multi", 3, seed=1)
     tdm = PrecomputedTDM({"toy_binary": p_bin, "toy_multi": p_multi})
 
-    results = ExperimentRunner(SMALL, tdm=tdm, results_path=out).run([binary, multi])
+    results = ExperimentRunner(SMALL, tdm=tdm, results_path=out, predictions_dir=tmp_path / "pred").run([binary, multi])
     # binary: 4 budgets; multiclass: budget 8 infeasible -> 3 budgets
     per_budget = 2 + 3 + 7  # TDM raw + calibrated, 3 standalone, 7 LightGBM combinations
     assert len(results) == 3 * (4 + 3) * per_budget
@@ -119,6 +132,10 @@ def test_pipeline_binary_and_multiclass(tmp_path=None):
     cascade = results[results.method == "cascade"]
     assert cascade.param.isin(SMALL.threshold_grid).all() and cascade.tdm_call_rate.between(0, 1).all()
 
+    files = sorted((tmp_path / "pred").glob("*.npz"))
+    assert len(files) == 3 * (4 + 3)
+    with np.load(files[0]) as arrays:
+        assert {"oof_lightgbm", "test_lightgbm", "test_rf", "tdm_budget", "fold_of_row"} <= set(arrays.files)
     rerun = ExperimentRunner(SMALL, tdm=tdm, results_path=out).run([binary, multi])
     assert rerun.empty and len(pd.read_csv(out)) == len(results)
     out.unlink()
