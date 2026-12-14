@@ -7,10 +7,11 @@ from .metrics import evaluate
 from .models import MODEL_REGISTRY, TabularClassifier, export_tabpfn_token
 from .pipeline import ExperimentRunner
 from .preprocessing import TabularPreprocessor
-from .tdm import BasalClient, BasalTDM, PrecomputedTDM, RowSerializer, TDMScores, load_api_key
+from .tdm import (TDM_CLIENTS, BasalClient, BasalTDM, DecisionClient, DecisionTDM, JevClient, PrecomputedTDM,
+                  RowSerializer, TDMError, TDMScores, load_api_key)
 
 __all__ = [
-    "BasalClient", "BasalTDM", "CombinedPrediction", "ConfidenceCascade", "ExperimentConfig",
+    "BasalClient", "BasalTDM", "DecisionClient", "DecisionTDM", "JevClient", "TDM_CLIENTS", "TDMError", "CombinedPrediction", "ConfidenceCascade", "ExperimentConfig",
     "ExperimentRunner", "FewShotSplit", "MODEL_REGISTRY", "PrecomputedTDM", "RowSerializer",
     "TDMFeatureClassifier", "TDMScores", "TabularClassifier", "TabularDataset", "TabularPreprocessor",
     "WeightedAveraging", "allocate_counts", "confidence_cascade", "draw_few_shot_split", "evaluate", "export_tabpfn_token",
