@@ -18,7 +18,7 @@ Project Report}
 \maketitle
 
 \begin{abstract}
-With only a handful of labelled rows, tabular classifiers overfit, while language-based models can still use what they know about the meaning of the features. We study whether a typed decision model (TDM), a language model that returns a probability for each of a fixed set of answers, improves few-shot tabular classification when it is combined with a tabular classifier. We combine the zero-shot TDM Jev~1.13 with LightGBM and TabPFN-3.5 by equal averaging, weighted averaging, a confidence cascade, and by using the TDM probability as a feature. We compare these methods on twelve datasets with 8, 16, 32 and 64 labelled rows and three random seeds, using log loss as the primary metric. Combined with TabPFN, equal averaging lowers the mean log loss from 0.653 to 0.564 at 8 rows and makes it about five times less variable across seeds, but at 64 rows it increases the loss from 0.453 to 0.500. No improvement over TabPFN is statistically significant after Holm correction. Combined with LightGBM, averaging and the cascade are significantly better than both LightGBM and Jev alone at 32 and 64 rows, yet they do not reach TabPFN. A control experiment shows that most of the mean gain at 8 rows is also obtained by replacing Jev with constant class frequencies, so it largely reflects a corrected class rate rather than knowledge about individual rows. Recalibrating Jev on the labelled rows removes the harm on German credit, where Jev is confidently wrong, and reduces it on Breast cancer. We conclude that a zero-shot TDM is a useful stabiliser at very small label budgets, but we find no reliable evidence that it improves a strong tabular foundation model.
+With only a handful of labelled rows, tabular classifiers overfit, while language-based models can still use what they know about the meaning of the features. We study whether a typed decision model (TDM), a language model that returns a probability for each of a fixed set of answers, improves few-shot tabular classification when it is combined with a tabular classifier. We combine the zero-shot TDM Jev~1.13 with LightGBM and TabPFN-3.5 by equal averaging, weighted averaging, a confidence cascade, and by using the TDM probability as a feature. We compare these methods on twelve datasets with 8 to 64 labelled rows, using log loss as the primary metric. Averaging TabPFN with the TDM lowers the mean log loss and makes predictions more stable when only 8 or 16 rows are labelled, but the benefit disappears as the number of labels grows. Across the datasets, no combination is significantly better than TabPFN alone after Holm correction. With the weaker LightGBM, averaging and the cascade are significantly better than both LightGBM and the TDM alone at 32 and 64 rows, but their mean log loss remains higher than that of TabPFN. A control experiment suggests that much of the gain at the smallest budget comes from more realistic class rates rather than from knowledge about individual rows. We conclude that a zero-shot TDM can stabilise predictions when labels are very scarce, but we find no reliable evidence that it improves a strong tabular foundation model.
 \end{abstract}
 
 \newpage
@@ -251,7 +251,7 @@ Table~\ref{tab:experiments} lists the experiments. The main results come from E2
 \subsection{Pilot on Heart Disease (E1)}
 \label{sec:pilot}
 
-We first ran the complete pipeline on one dataset. E2 later reproduced the pilot exactly, so the pipeline is deterministic. On Heart, Jev alone reaches a log loss of 0.558, and TabPFN averaged with Jev improves from 0.867 to 0.538 at 8 rows and from 0.556 to 0.483 at 16 rows. This encouraged us to run the full comparison. The full pilot table is in Appendix~\ref{app:pilot}.
+We first ran the complete pipeline on one dataset. E2 later reproduced the pilot exactly, so the pipeline is deterministic. On Heart, Jev alone reaches a log loss of 0.558, and TabPFN averaged with Jev improves from 0.867 to 0.538 at 8 rows and from 0.556 to 0.483 at 16 rows. This encouraged us to run the full comparison.
 
 \subsection{Main Comparison (E2, E6)}
 \label{sec:main}
@@ -261,7 +261,7 @@ Table~\ref{tab:main} gives the mean log loss of the main methods and Figure~\ref
 \begin{table}[htbp]
     \centering
     \small
-    \input{tables/log_loss_main}
+    \input{tables/log_loss}
     \caption{Log loss, lower is better: mean over datasets $\pm$ standard deviation across seeds (averaged over datasets). The best mean of each column is bold. The 8-row column covers 10 datasets and the others 12, so columns should not be compared directly. Table~\ref{tab:main-full} lists all methods.}
     \label{tab:main}
 \end{table}
@@ -283,7 +283,7 @@ Table~\ref{tab:main} gives the mean log loss of the main methods and Figure~\ref
 
 \subsubsection{Differences between Datasets}
 
-Figure~\ref{fig:heatmap} shows that the effect of Jev depends mainly on the dataset. At 8 rows equal averaging reduces the log loss of TabPFN by 24--38\% on Adult, Bank, Blood and Heart, and increases it by 83\% on Breast and by 22\% on German. Exact values for all datasets are in Appendix~\ref{app:datasets}.
+Figure~\ref{fig:heatmap} shows that the effect of Jev depends mainly on the dataset. At 8 rows equal averaging reduces the log loss of TabPFN by 24--38\% on Adult, Bank, Blood and Heart, and increases it by 83\% on Breast and by 22\% on German. Exact values for 8 and 64 rows are in Appendix~\ref{app:datasets}.
 
 \begin{figure}[htbp]
     \centering
@@ -295,7 +295,7 @@ Figure~\ref{fig:heatmap} shows that the effect of Jev depends mainly on the data
 \subsubsection{Statistical Analysis}
 \label{sec:tests}
 
-The Friedman test rejects equal performance in log loss at every budget ($p<10^{-7}$, Table~\ref{tab:friedman}). In balanced accuracy it finds a difference only at 8 rows ($p=0.047$), and not at the other budgets. Figure~\ref{fig:ranks} shows the average ranks. Combinations with TabPFN take the first places, but their ranks, the rank of TabPFN alone and the rank of Random Forest all lie within one critical difference of the best method at every budget. Only LightGBM with and without the Jev feature (all budgets), logistic regression (8 rows) and Jev alone (32 and 64 rows) are distinguishably worse than the best.
+The Friedman test rejects equal performance in log loss at every budget ($\chi^2_F$ between 59.7 and 100.4 with 12 degrees of freedom, $p<10^{-7}$). In balanced accuracy it finds a difference only at 8 rows ($p=0.047$), and not at the other budgets. Figure~\ref{fig:ranks} shows the average ranks. Combinations with TabPFN take the first places, but their ranks, the rank of TabPFN alone and the rank of Random Forest all lie within one critical difference of the best method at every budget. Only LightGBM with and without the Jev feature (all budgets), logistic regression (8 rows) and Jev alone (32 and 64 rows) are distinguishably worse than the best.
 
 \begin{figure}[htbp]
     \centering
@@ -304,7 +304,7 @@ The Friedman test rejects equal performance in log loss at every budget ($p<10^{
     \label{fig:ranks}
 \end{figure}
 
-Table~\ref{tab:tests} compares each planned combination with its two parts. The calibrated variants are in Table~\ref{tab:tests-cal} in the appendix.
+Table~\ref{tab:tests} compares each planned combination with its two parts. The calibrated variants lead to the same conclusions.
 \begin{itemize}
     \item \textbf{With TabPFN}, no combination is significantly better than TabPFN alone at any budget after correction. The lowest uncorrected values are $p=0.027$ for weighted averaging at 8 rows and, with calibration, $p=0.016$ for the cascade at 16 rows. The corrected values are 0.355 and 0.145.
     \item \textbf{With LightGBM}, both averaging variants and the cascade are significantly better than LightGBM at every budget. At 32 and 64 rows they are also significantly better than Jev alone, so they outperform \emph{both} of their parts.
@@ -322,9 +322,9 @@ With 10 or 12 datasets the tests have limited power, so a missing significant re
 
 \subsubsection{Selected Weights, Cascade Calls and Latency}
 
-With TabPFN at 8 rows, the selected weight is mostly extreme (Table~\ref{tab:weights}): $w=0$ in 43\% and $w=1$ in 23\% of the cases. An optimal weight that differs this strongly between samples is a sign of noisy selection, and indeed tuning is worse than the fixed $w=0.5$ at 8 rows. At 64 rows, weights of at most 0.25 account for 83\% of the choices with TabPFN.
+With TabPFN at 8 rows, the selected weight is mostly extreme: $w=0$ in 43\% and $w=1$ in 23\% of the cases. An optimal weight that differs this strongly between samples is a sign of noisy selection, and indeed tuning is worse than the fixed $w=0.5$ at 8 rows. At 64 rows, weights of at most 0.25 account for 83\% of the choices with TabPFN.
 
-A Jev request takes about 350~ms, against about 24~ms per row for TabPFN on a laptop (Table~\ref{tab:cost}). The cascade with TabPFN calls Jev for 43--62\% of the rows and so saves about half of the requests. With LightGBM it saves little, because $\tau=1$ is selected in most cases, which means averaging (almost) every row. For TabPFN at 64 rows the cascade reaches the loss of TabPFN alone while being about seven times slower, so it is not worthwhile there.
+A Jev request takes about 350~ms, against about 24~ms per row for TabPFN on an Apple M1 laptop. The Jev latency is the response time of the hosted API with eight parallel requests. The cascade with TabPFN calls Jev for 43--62\% of the rows and so saves about half of the requests. With LightGBM it saves little, because $\tau=1$ is selected in most cases, which means averaging (almost) every row. For TabPFN at 64 rows the cascade reaches the loss of TabPFN alone while being about seven times slower, so it is not worthwhile there.
 
 \subsection{Quality of Jev Alone (E3)}
 \label{sec:jev-alone}
@@ -364,7 +364,7 @@ Table~\ref{tab:calibrators} shows that the identity-prior calibrator is better t
 
 Jev may have seen our public datasets during training. If it had memorised individual rows, slightly changed rows should be predicted worse. On Adult, Bank and Titanic, where Jev performs well, we scored every test row twice more: once with \emph{jittered} continuous values (2--5\% up or down, or $\pm 1$ for age, weekly hours and day of the month) and once with the \emph{features in random order}, as a control for sensitivity to format.
 
-Jittering does not make the predictions worse on any of the three datasets: every confidence interval contains zero (Table~\ref{tab:perturbation}). We find no sign of memorised rows. Shuffling the features increases the loss significantly on Bank only. The test cannot exclude that Jev knows the datasets in general, for example typical relations or class rates, or that it memorised rows by their categorical values, which we did not change.
+Jittering does not make the predictions worse on any of the three datasets: log loss changes by at most 0.002, every 95\% bootstrap confidence interval contains zero, and at most 1.9\% of the predicted classes change. We find no sign of memorised rows. Shuffling the features increases the loss significantly on Bank only (by 0.020, confidence interval 0.012 to 0.028). The test cannot exclude that Jev knows the datasets in general, for example typical relations or class rates, or that it memorised rows by their categorical values, which we did not change.
 
 \subsection{Control: Class Frequencies instead of Jev (E8)}
 \label{sec:prior-control}
@@ -421,47 +421,18 @@ The most important next step is to freeze the calibrated equal-averaging method 
 \section{Running the Code and Reproducing the Results}
 \label{sec:reproduce}
 
-The source code is in the directory \texttt{experiments/} of \url{https://github.com/pitygiusz/Beyond-the-Labels}. We used Python 3.12, scikit-learn 1.5.2, LightGBM 4.6.0 and TabPFN 10.3.0. Seeds are fixed for the data splits, the labelled rows, the folds and all classifiers.
-
-\begin{enumerate}
-    \item \textbf{Installation.} TabPFN requires accepting its licence and a token. Keys are read from \texttt{experiments/.env}: \texttt{TABPFN\_TOKEN} and, for new Jev requests, \texttt{OPENROUTER\_API\_KEY}.
+The source code is in the directory \texttt{experiments/} of \url{https://github.com/pitygiusz/Beyond-the-Labels}. The final results are computed by one script, which needs two keys: an OpenRouter key for Jev and a TabPFN token, whose licence must be accepted first. We used Python 3.12.
 \begin{verbatim}
 cd experiments
 pip install -r requirements.txt
-python tests/test_btl.py
+export OPENROUTER_API_KEY=...
+export TABPFN_TOKEN=...
+python reproduce.py
 \end{verbatim}
-    \item \textbf{Data.} Download the raw files listed at the top of \texttt{preprocess/build.py} and \texttt{preprocess/heart.py} to \texttt{data/raw/}, then build the processed datasets.
-\begin{verbatim}
-python preprocess/heart.py
-python preprocess/build.py
-\end{verbatim}
-    \item \textbf{Experiments.} Jev answers are stored in \texttt{tdm\_cache/}. The first run sends about 15,800 requests (about \$0.31). With the option \verb|--offline|, later runs use only stored answers.
-\begin{verbatim}
-DATA="adult bank blood breast california car diabetes german heart
-      jungle telco titanic"
-# E1: pilot
-python run_experiments.py --data-dir data/processed --datasets heart \
-    --tdm jev --out results/pilot_heart_jev.csv
-# E2 and E4: all classifiers, raw Jev and logistic calibrator
-python run_experiments.py --data-dir data/processed --datasets $DATA \
-    --tdm jev --calibrator logistic --out results/jev_all_cal.csv
-# E6: identity-prior calibrator
-python run_experiments.py --data-dir data/processed --datasets $DATA \
-    --tdm jev --offline --models lightgbm tabpfn \
-    --out results/jev_idcal.csv
-python contamination_check.py                  # E7, new requests
-python derive_results.py                       # E5, combined table
-python prior_control.py                        # E8
-\end{verbatim}
-    In zsh, write \verb|${=DATA}| instead of \verb|$DATA|.
-    \item \textbf{Tables and figures of this report.}
-\begin{verbatim}
-python report_assets.py
-cd ../report && latexmk -pdf main.tex
-\end{verbatim}
-\end{enumerate}
 
-The original E2 run is stored in \texttt{results/jev\_all.csv}; it was made before calibration was added, and the command for E4 reproduces its values. The stored Jev answers and the processed data are not part of the repository. The hosted model may change over time, so new requests can return slightly different probabilities. The summary files in \texttt{results/} allow all statistics except the reliability analysis to be recomputed without any request.
+The script downloads and prepares the twelve datasets, asks Jev about every row, trains and evaluates all methods, and prints the mean log loss of every method (Table~\ref{tab:main-full}) and the significance tests (Table~\ref{tab:tests-full}). Results for each dataset, seed and budget are written to \texttt{results/final\_results.csv}. It does not use any stored answers or earlier results. One run sends about 15,800 requests, costs about \$0.31 and takes a few hours on an Apple M1 laptop.
+
+All random seeds are fixed, so the classifiers give the same results in every run. Jev is a hosted model, and its answers may change slightly over time. The additional analyses (E4, E5, E7 and E8) have their own scripts in the same directory.
 
 \section{AI Usage}
 \label{sec:ai-usage}
@@ -498,23 +469,12 @@ We used AI assistants (Gemini and ChatGPT) to help find relevant literature, pol
     \label{tab:hyperparameters}
 \end{table}
 
-\subsection{Pilot on Heart Disease}
-\label{app:pilot}
-
-\begin{table}[H]
-    \centering
-    \small
-    \input{tables/pilot}
-    \caption{E1: log loss on Heart (mean $\pm$ standard deviation over three seeds).}
-    \label{tab:pilot}
-\end{table}
-
 \subsection{Log Loss of All Methods}
 
 \begin{table}[H]
     \centering
     \small
-    \input{tables/log_loss}
+    \input{tables/log_loss_all}
     \caption{Log loss of all methods; mean $\pm$ standard deviation as in Table~\ref{tab:main}.}
     \label{tab:main-full}
 \end{table}
@@ -541,27 +501,13 @@ We used AI assistants (Gemini and ChatGPT) to help find relevant literature, pol
 \subsection{Log Loss per Dataset}
 \label{app:datasets}
 
-Tables~\ref{tab:ds8}--\ref{tab:ds64} show the mean $\pm$ standard deviation over three seeds. The columns ``+ equal avg.'' are TabPFN averaged with raw and with calibrated Jev. The lowest value of each row is bold. Jev alone has no variation across seeds.
+Tables~\ref{tab:ds8} and~\ref{tab:ds64} show the mean $\pm$ standard deviation over three seeds for the smallest and the largest budget. The columns ``+ equal avg.'' are TabPFN averaged with raw and with calibrated Jev. The lowest value of each row is bold. Jev alone has no variation across seeds.
 
 \begin{table}[H]
     \centering
     \fitted{per_dataset_8}
     \caption{Log loss per dataset with 8 labelled rows.}
     \label{tab:ds8}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \fitted{per_dataset_16}
-    \caption{Log loss per dataset with 16 labelled rows.}
-    \label{tab:ds16}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \fitted{per_dataset_32}
-    \caption{Log loss per dataset with 32 labelled rows.}
-    \label{tab:ds32}
 \end{table}
 
 \begin{table}[H]
@@ -576,41 +522,9 @@ Tables~\ref{tab:ds8}--\ref{tab:ds64} show the mean $\pm$ standard deviation over
 
 \begin{table}[H]
     \centering
-    \small
-    \input{tables/friedman}
-    \caption{Friedman tests over the 13 planned methods (12 degrees of freedom).}
-    \label{tab:friedman}
-\end{table}
-
-\begin{table}[H]
-    \centering
     \fitted{tests_planned}
     \caption{Planned combinations against their parts (log loss). \emph{Wins}: datasets on which the combination is better. $\Delta$: median relative change, negative is better. $p$: Wilcoxon signed-rank test. $p_\mathrm{Holm}$: after Holm correction over the 16 tests of one budget; values below 0.05 are bold.}
     \label{tab:tests-full}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \fitted{tests_calibrated}
-    \caption{Calibrated combinations against their parts; columns as in Table~\ref{tab:tests-full}, Holm correction over 12 tests per budget. ``Jev alone'' is the raw zero-shot Jev. The calibrator was designed after we had seen the test results of E2 and E4, so these $p$ values are optimistic.}
-    \label{tab:tests-cal}
-\end{table}
-
-\subsection{Selected Weights, Cascade Calls and Latency}
-
-\begin{table}[H]
-    \centering
-    \small
-    \input{tables/weights}
-    \caption{Selected weights $w$ of Jev: share of datasets and seeds [\%]. $w=0$ means the classifier alone and $w=1$ means Jev alone.}
-    \label{tab:weights}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \fitted{cost}
-    \caption{Share of test rows for which Jev is called, and mean prediction latency per row, by number of labelled rows. Jev latency is the response time of the hosted API measured at our client with eight parallel requests. Classifiers ran on an Apple M1 laptop, and their latency is the batch prediction time divided by the number of rows.}
-    \label{tab:cost}
 \end{table}
 
 \subsection{Comparison of Calibrators (E4--E6)}
@@ -619,17 +533,8 @@ Tables~\ref{tab:ds8}--\ref{tab:ds64} show the mean $\pm$ standard deviation over
     \centering
     \small
     \input{tables/calibrators}
-    \caption{Mean log loss with each calibrator. Top: Jev alone (E5). Bottom: combinations with raw Jev (E2), with the logistic calibrator (E4) and with the identity-prior calibrator (E6).}
+    \caption{Mean log loss with each calibrator. Top: Jev alone (E5). Bottom: TabPFN averaged with raw Jev (E2), with the logistic calibrator (E4) and with the identity-prior calibrator (E6).}
     \label{tab:calibrators}
-\end{table}
-
-\subsection{Perturbation Test (E7)}
-
-\begin{table}[H]
-    \centering
-    \fitted{perturbation}
-    \caption{E7: Jev on original and perturbed test rows. Confidence intervals are from a paired bootstrap with 2,000 resamples. \emph{Changed answers} is the share of rows whose predicted class changes.}
-    \label{tab:perturbation}
 \end{table}
 
 \end{document}

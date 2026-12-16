@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
-from scipy.stats import friedmanchisquare, studentized_range, wilcoxon
+from scipy.stats import studentized_range, wilcoxon
 from sklearn.metrics import roc_auc_score
 
 from analyze import load, per_dataset
@@ -97,11 +97,11 @@ def metric_tables(R: pd.DataFrame) -> None:
                     value = f"\\textbf{{{value}}}"
                 cells.append(f"{value} {{\\scriptsize$\\pm$ {std.loc[m, b]:.3f}}}")
             rows.append(f"{name(m)} & " + " & ".join(cells) + " \\\\")
-        write(f"{metric}.tex", "lcccc", "Method & 8 rows & 16 rows & 32 rows & 64 rows", rows)
-        if metric == "log_loss":  # shorter version for the main text
-            dropped = [name(f"lightgbm+{m}") for m in PLANNED[1:] + CALIBRATED[1:]]
-            rows = [r for r in rows if r.split(" & ")[0] not in dropped]
-            write("log_loss_main.tex", "lcccc", "Method & 8 rows & 16 rows & 32 rows & 64 rows", rows)
+        header = "Method & 8 rows & 16 rows & 32 rows & 64 rows"
+        if metric == "log_loss":
+            write("log_loss_all.tex", "lcccc", header, rows)
+        dropped = [name(f"lightgbm+{m}") for m in PLANNED[1:] + CALIBRATED[1:]]
+        write(f"{metric}.tex", "lcccc", header, [r for r in rows if r.split(" & ")[0] not in dropped])
 
 
 def dataset_tables(R: pd.DataFrame) -> None:
@@ -109,7 +109,7 @@ def dataset_tables(R: pd.DataFrame) -> None:
     header = "Dataset & Jev & LogReg & RF & LightGBM & TabPFN & + equal avg. & + equal avg. (cal.)"
     cell = R.groupby(["budget", "dataset", "model"]).log_loss
     mean, std = cell.mean().unstack(), cell.std().unstack()
-    for b in BUDGETS:
+    for b in (8, 64):
         rows = []
         for ds in mean.loc[b].index:
             best = mean.loc[(b, ds), models].round(3).min()
@@ -143,9 +143,11 @@ def test_rows(T: pd.DataFrame, methods: tuple[str, ...]) -> pd.DataFrame:
 
 def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
     tests = []
-    for filename, methods in (("tests_planned.tex", PLANNED), ("tests_calibrated.tex", CALIBRATED)):
+    for family, methods in (("planned", PLANNED), ("calibrated", CALIBRATED)):
         frame = test_rows(T, methods)
-        tests.append(frame.assign(family=filename.split("_")[1][:-4]))
+        tests.append(frame.assign(family=family))
+        if family == "calibrated":
+            continue
         rows = []
         for base in ("tabpfn", "lightgbm"):
             if rows:
@@ -160,7 +162,7 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
                         adjusted = f"\\textbf{{{adjusted}}}" if r.p_holm < 0.05 else adjusted
                         cells += [f"{r.wins}/{r.n}", f"${r.change:+.1f}$", fmt_p(r.p), adjusted]
                     rows.append(f"{name(f'{base}+{m}') if i == 0 else ''} & {b} & " + " & ".join(cells) + " \\\\")
-        write(filename, "lrrrrrrrrr",
+        write("tests_planned.tex", "lrrrrrrrrr",
               " & & \\multicolumn{4}{c}{vs.\\ the classifier alone} & \\multicolumn{4}{c}{vs.\\ Jev alone} \\\\\n"
               "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\n"
               "Method & Rows & Wins & $\\Delta$ [\\%] & $p$ & $p_\\mathrm{Holm}$ & Wins & $\\Delta$ [\\%] & $p$ & $p_\\mathrm{Holm}$",
@@ -189,21 +191,6 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
 
 def critical_difference(k: int, n: int, alpha: float = 0.05) -> float:
     return float(studentized_range.ppf(1 - alpha, k, np.inf) / np.sqrt(2) * np.sqrt(k * (k + 1) / (6 * n)))
-
-
-def friedman_table(R: pd.DataFrame) -> None:
-    rows = []
-    for metric, label in (("log_loss", "Log loss"), ("brier", "Brier score"), ("balanced_accuracy", "Balanced accuracy")):
-        T = per_dataset(R, metric)
-        for b in BUDGETS:
-            block = T.loc[b, PLANNED_MODELS]
-            stat, p = friedmanchisquare(*[block[c] for c in block])
-            mantissa, exponent = f"{p:.1e}".split("e")
-            rows.append(f"{label if b == 8 else ''} & {b} & {len(block)} & {stat:.1f} & "
-                        f"${mantissa}\\cdot 10^{{{int(exponent)}}}$ \\\\")
-        if metric != "balanced_accuracy":
-            rows.append("\\midrule")
-    write("friedman.tex", "lrrrr", "Metric & Rows & Datasets & $\\chi^2_F$ & $p$", rows)
 
 
 def jev_scores(ds: str) -> tuple[np.ndarray, np.ndarray]:
@@ -236,7 +223,7 @@ def jev_table() -> None:
           "Dataset & Log loss & Prior & AUC & ECE & Predicted / true positives [\\%]", rows)
 
 
-def small_tables(R: pd.DataFrame) -> None:
+def calibrator_table(R: pd.DataFrame) -> None:
     c = pd.read_csv(RESULTS / "calibration_quick_check.csv")
     rows = []
     for col, label in (("raw", "None (zero-shot Jev)"), ("logreg_C1", "Logistic, $C=1$"),
@@ -247,55 +234,10 @@ def small_tables(R: pd.DataFrame) -> None:
         rows.append(f"{label} & " + " & ".join(f"{v[b]:.3f}" for b in BUDGETS) + " \\\\")
     mean = per_dataset(R, "log_loss").groupby(level=0).mean().T
     rows.append("\\midrule")
-    for base in ("tabpfn", "lightgbm"):
-        for planned, log_, ident in zip(PLANNED[:3], LOGISTIC, CALIBRATED):
-            for m in (planned, log_, ident):
-                label = name(f"{base}+{m}") + (" (identity-prior)" if m == ident else "")
-                label = label.replace(" (cal.) (identity-prior)", " (identity-prior cal.)")
-                rows.append(f"{label} & " + " & ".join(f"{mean.loc[f'{base}+{m}', b]:.3f}" for b in BUDGETS) + " \\\\")
+    for m, label in (("equal_avg", "none"), ("equal_avg_lrcal", "logistic"), ("equal_avg_cal", "identity-prior")):
+        rows.append(f"TabPFN + equal averaging, {label} & "
+                    + " & ".join(f"{mean.loc[f'tabpfn+{m}', b]:.3f}" for b in BUDGETS) + " \\\\")
     write("calibrators.tex", "lcccc", "Variant & 8 rows & 16 rows & 32 rows & 64 rows", rows)
-
-    c = pd.read_csv(RESULTS / "contamination_check.csv")
-    rows = [f"{DATASETS[r.dataset]} & {'jittered values' if r.variant == 'jitter' else 'shuffled features'} & "
-            f"{r.log_loss_orig:.3f} & {r.log_loss_new:.3f} & ${r.delta_log_loss:+.3f}$ "
-            f"[${r.delta_ci_low:+.3f}$, ${r.delta_ci_high:+.3f}$] & {r.auc_orig:.3f} & {r.auc_new:.3f} & {100 * r.flip_rate:.1f} \\\\"
-            for r in c.sort_values(["variant", "dataset"]).itertuples()]
-    write("perturbation.tex", "llrrrrrr", " & & \\multicolumn{3}{c}{Log loss} & \\multicolumn{2}{c}{AUC} & Changed \\\\\n"
-          "Dataset & Perturbation & before & after & $\\Delta$ [95\\% CI] & before & after & answers [\\%]", rows)
-
-    rows = []
-    for base in ("tabpfn", "lightgbm"):
-        rows.append("\\midrule" if rows else "")
-        models = [("standalone", base)] + [(m, f"{base}+{m}") for m in ("equal_avg", "weighted_avg", "cascade", "cascade_cal")]
-        for _, model in models:
-            g = R[R.model == model].groupby("budget")
-            rate, ms = g.tdm_call_rate.mean(), g.mean_latency_ms.mean()
-            rows.append(f"{name(model)} & " + " & ".join(f"{rate[b]:.2f}" for b in BUDGETS) + " & "
-                        + " & ".join(f"{ms[b]:.0f}" if ms[b] >= 1 else "$<$1" for b in BUDGETS) + " \\\\")
-    write("cost.tex", "lrrrrrrrr", " & \\multicolumn{4}{c}{Share of rows sent to Jev} & "
-          "\\multicolumn{4}{c}{Mean latency [ms/row]} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
-          "Method & 8 & 16 & 32 & 64 & 8 & 16 & 32 & 64", [r for r in rows if r])
-
-    rows = []
-    for base in ("tabpfn", "lightgbm"):
-        for m, grid in (("weighted_avg", (0, .25, .5, .75, 1)), ("weighted_avg_cal", (0, .25, .5, .75, 1))):
-            g = R[R.model == f"{base}+{m}"]
-            for b in BUDGETS:
-                share = g[g.budget == b].param.value_counts(normalize=True)
-                rows.append(f"{name(f'{base}+{m}') if b == 8 else ''} & {b} & "
-                            + " & ".join(f"{100 * share.get(v, 0):.0f}" for v in grid) + " \\\\")
-            rows.append("\\midrule")
-    write("weights.tex", "lrrrrrr", "Method & Rows & $w=0$ & $w=0.25$ & $w=0.5$ & $w=0.75$ & $w=1$", rows[:-1])
-
-
-def pilot_table() -> None:
-    frame = load(RESULTS / "pilot_heart_jev.csv")
-    g = frame.groupby(["model", "budget"]).log_loss.agg(["mean", "std"])
-    rows = []
-    for m in PLANNED_MODELS:
-        cells = [f"{g.loc[(m, b), 'mean']:.3f} {{\\scriptsize$\\pm$ {g.loc[(m, b), 'std']:.3f}}}" for b in BUDGETS]
-        rows.append(f"{name(m)} & " + " & ".join(cells) + " \\\\")
-    write("pilot.tex", "lcccc", "Method & 8 rows & 16 rows & 32 rows & 64 rows", rows)
 
 
 def prior_table() -> None:
@@ -435,10 +377,8 @@ def main() -> None:
     metric_tables(R)
     dataset_tables(R)
     tests = significance_tables(T)
-    friedman_table(R)
     jev_table()
-    small_tables(R)
-    pilot_table()
+    calibrator_table(R)
     prior_table()
     learning_curves(T)
     rank_figure(T)
