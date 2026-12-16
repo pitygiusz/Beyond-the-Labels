@@ -5,11 +5,13 @@ reproduce them are at the end.
 
 **Short version.** The planned TDM (basal) was unavailable, so all runs use **Jev 1.13**
 (TypeSafe, via OpenRouter) as the typed decision model. Combining Jev with TabPFN lowers log
-loss at 8–16 labelled rows on most datasets and makes no difference at 64 rows. None of the
-improvements is statistically significant across datasets after correction for multiple
-comparisons. Recalibrating Jev on the labelled rows, an extension we added during the study,
-makes the combination safe on datasets where Jev is wrong. It still has to be confirmed on data
-it was not developed on.
+loss at 8–16 labelled rows on most datasets and makes no difference at 64 rows. No improvement
+over TabPFN is statistically significant after correction for multiple comparisons. With
+LightGBM, averaging and the cascade are significantly better than both LightGBM and Jev at 32–64
+rows, but still worse than TabPFN alone. At 8 rows, most of the mean gain with TabPFN is also
+obtained by averaging with constant class frequencies instead of Jev. Recalibrating Jev on the
+labelled rows, an extension we added during the study, removes the harm on German and reduces it
+on Breast. It still has to be confirmed on data it was not developed on.
 
 ---
 
@@ -111,6 +113,9 @@ the plan asks for Holm correction.
 **Reading.**
 
 - No comparison against TabPFN or RF stays below 0.05 after Holm correction.
+- LightGBM + averaging (equal or weighted) and LightGBM + cascade are significantly better than
+  LightGBM at every budget, and also better than Jev at 32 and 64 rows (Holm-corrected
+  p ≤ 0.031). All tests: `results/wilcoxon_holm.csv`.
 - With 10–12 datasets the test has little power: winning on 8 of 10 gives p ≈ 0.03–0.16.
 - The calibrator was designed after seeing these test results. Its p values are therefore
   optimistic, even though its strength was fixed in advance.
@@ -122,6 +127,8 @@ the plan asks for Holm correction.
      8 rows and −7 % at 16 rows (calibrated equal averaging).
    - At 64 rows there is no difference.
    - None of these effects is statistically significant.
+   - The combination with LightGBM does beat both of its parts significantly at 32–64 rows, but
+     TabPFN alone is better still.
    - Jev alone is the best method on Adult and Bank at 8 rows.
 2. **RQ2 (which combination works best?).**
    - With the raw TDM it depends on the budget: equal averaging at 8–16 rows; cascade, weighted
@@ -129,15 +136,18 @@ the plan asks for Holm correction.
    - Weighted averaging chosen on 8 out-of-fold rows is noisy and often worse than w = 0.5.
    - LightGBM is a weak base at these budgets, so its combinations "win" easily.
 3. **Where Jev helps.**
-   - It helps where world knowledge maps to the features: Adult, Bank, Blood, Telco, Titanic.
+   - It helps where world knowledge maps to the features: Adult, Bank, Heart, Telco, Titanic.
+   - The gain on Blood at 8 rows is not knowledge: Jev cannot rank the donors (AUC 0.50). It only
+     predicts a realistic, low donation rate.
    - It hurts where it has no signal or misreads the features: German, Breast, Jungle chess.
-   - Recalibration on the budget rows removes most of the harm. TabPFN + calibrated Jev with
+   - Recalibration on the budget rows removes the harm on German and reduces it on Breast. TabPFN + calibrated Jev with
      equal averaging is the only method in the top ranks at every budget.
 4. **Effect of the per-class minimum.** "At least 4 rows per class" turns budget 8 on imbalanced
    data into 50/50 samples, for example 4 + 4 rows on Bank, where 12 % are positive. All
-   classifiers and the calibrator learn this wrong class rate; zero-shot Jev does not. This
-   explains much of Jev's advantage at 8 rows. We keep the plan's rule and report it as a
-   limitation.
+   classifiers and the calibrator learn this wrong class rate; zero-shot Jev does not. A
+   control (`prior_control.py`) confirms the effect: averaging TabPFN with the constant class
+   frequencies of the train split lowers the mean log loss at 8 rows from 0.653 to 0.579, against
+   0.564 with Jev. We keep the plan's rule and report it as a limitation.
 5. **Contamination.** There is no evidence of memorised rows on Adult, Bank and Titanic.
    Dataset-level knowledge cannot be ruled out.
 
