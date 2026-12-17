@@ -7,15 +7,25 @@ run), with small changes to continuous values (semantics kept, exact row gone),
 and with the feature order shuffled (format-sensitivity control). A model that
 memorised rows should get systematically worse on the jittered copies; format
 sensitivity alone changes answers without a systematic loss in quality.
+
+With --recall the TDM also has to pick the true value of a hidden feature among four
+values that occur in the dataset. A model that memorised the rows should be almost
+always right; a random forest trained on the training rows shows how far the
+relations between the features alone lead (chance is 25 %).
+
+    python contamination_check.py --datasets heart --tdm-model google/gemini-decision-2 --recall \\
+        --out results/contamination_heart_gemini.csv
 """
 from __future__ import annotations
 
 import argparse
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import roc_auc_score
 
 from btl import TDM_CLIENTS, DecisionTDM, RowSerializer, TabularDataset, load_api_key
@@ -30,7 +40,11 @@ JITTER = {
               "hours_per_week": "unit"},
     "bank": {"age": "age", "balance": "relative", "duration": "relative", "day": "day", "pdays": "relative"},
     "titanic": {"Age": "age", "Fare": "relative"},
+    "heart": {"Age": "age", "RestingBP": "relative", "Cholesterol": "relative", "MaxHR": "relative"},
 }
+
+# Columns with many distinct values that are hidden in the recall test.
+RECALL = {"heart": ["Cholesterol", "MaxHR"]}
 
 
 def jitter_frame(X: pd.DataFrame, spec: dict[str, str], rng: np.random.Generator) -> pd.DataFrame:
@@ -87,11 +101,52 @@ def summarise(name: str, variant: str, y: np.ndarray, base: np.ndarray, other: n
     return row
 
 
+def recall_test(ds: TabularDataset, column: str, client, rng: np.random.Generator, max_workers: int) -> dict:
+    """Accuracy in finding the true value of a hidden feature among four values from the dataset."""
+    rows = ds.X_test[ds.X_test[column].notna()]
+    pool = np.unique(ds.X_train[column].dropna().to_numpy(float))
+    marginal = ds.X_train[column].dropna().to_numpy(float)
+    options = []
+    for true in rows[column].to_numpy(float):
+        wrong: list[float] = []
+        while len(wrong) < min(3, len(pool) - 1):  # drawn with their natural frequency
+            value = float(rng.choice(marginal))
+            if value != true and value not in wrong:
+                wrong.append(value)
+        options.append(rng.permutation([true, *wrong]))
+    label = ds.feature_labels.get(column, column)
+    serializer = RowSerializer(ds.feature_labels, ds.context)
+    texts = [serializer(r) for r in rows.drop(columns=column).to_dict(orient="records")]
+
+    def ask(item):
+        text, opts = item
+        names = [f"{label}: {RowSerializer.format_value(v)}" for v in opts]
+        return client.decide(text, f"Which {label} was recorded for this patient?", names).probabilities
+
+    with ThreadPoolExecutor(max_workers) as pool_exec:
+        probs = list(pool_exec.map(ask, zip(texts, options)))
+    truth = rows[column].to_numpy(float)
+    hits = np.array([o[p.argmax()] == t for o, p, t in zip(options, probs, truth)])
+
+    known = ds.X_train[ds.X_train[column].notna()]
+    both = pd.get_dummies(pd.concat([known, rows]).drop(columns=column)).fillna(-1).astype(float)
+    forest = RandomForestRegressor(500, min_samples_leaf=5, random_state=SEED, n_jobs=4)
+    guess = forest.fit(both.iloc[:len(known)], known[column].astype(float)).predict(both.iloc[len(known):])
+    rf_hits = np.array([o[np.abs(o - g).argmin()] == t for o, g, t in zip(options, guess, truth)])
+    half = 1.96 * np.sqrt(hits.mean() * (1 - hits.mean()) / len(hits))
+    return {"dataset": ds.name, "variant": f"recall:{column}", "n": len(hits), "recall_acc": hits.mean(),
+            "recall_ci_low": hits.mean() - half, "recall_ci_high": hits.mean() + half,
+            "recall_mean_p_true": float(np.mean([p[o == t][0] for o, p, t in zip(options, probs, truth)])),
+            "recall_rf_acc": rf_hits.mean()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", type=Path, default=HERE / "data" / "processed")
-    parser.add_argument("--datasets", nargs="+", default=list(JITTER))
+    parser.add_argument("--datasets", nargs="+", default=["adult", "bank", "titanic"])
     parser.add_argument("--tdm", choices=sorted(TDM_CLIENTS), default="jev")
+    parser.add_argument("--tdm-model", default=None, help="Override the model id, e.g. google/gemini-decision-2.")
+    parser.add_argument("--recall", action="store_true", help="Also run the hidden-value recall test.")
     parser.add_argument("--cache-dir", type=Path, default=HERE / "tdm_cache")
     parser.add_argument("--out", type=Path, default=HERE / "results" / "contamination_check.csv")
     parser.add_argument("--max-workers", type=int, default=8)
@@ -99,7 +154,8 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     client_cls = TDM_CLIENTS[args.tdm]
-    client = client_cls(api_key=load_api_key(HERE / ".env", client_cls.key_env), cache_dir=args.cache_dir)
+    client = client_cls(api_key=load_api_key(HERE / ".env", client_cls.key_env), cache_dir=args.cache_dir,
+                        **({"model": args.tdm_model} if args.tdm_model else {}))
     tdm = DecisionTDM(client, max_workers=args.max_workers)
     rows = []
     for name in args.datasets:
@@ -115,6 +171,9 @@ def main() -> None:
                                     ds.class_names, f"{name}/shuffle").probabilities
         rows.append(summarise(name, "jitter", ds.y_test, base, p_jitter, rng))
         rows.append(summarise(name, "shuffle", ds.y_test, base, p_shuffle, rng))
+        if args.recall:
+            for column in RECALL.get(name, []):
+                rows.append(recall_test(ds, column, client, np.random.default_rng(SEED), args.max_workers))
     result = pd.DataFrame(rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.out, index=False)

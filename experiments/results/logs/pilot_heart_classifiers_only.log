@@ -1,0 +1,13 @@
+2026-12-14 00:35:24,686 INFO btl.pipeline: heart seed 11 budget 8: 4 results in 14.3 s.
+2026-12-14 00:35:35,114 INFO btl.pipeline: heart seed 11 budget 16: 4 results in 10.4 s.
+2026-12-14 00:35:46,828 INFO btl.pipeline: heart seed 11 budget 32: 4 results in 11.7 s.
+2026-12-14 00:35:57,566 INFO btl.pipeline: heart seed 11 budget 64: 4 results in 10.7 s.
+2026-12-14 00:36:06,330 INFO btl.pipeline: heart seed 22 budget 8: 4 results in 8.8 s.
+2026-12-14 00:36:17,792 INFO btl.pipeline: heart seed 22 budget 16: 4 results in 11.5 s.
+2026-12-14 00:36:29,163 INFO btl.pipeline: heart seed 22 budget 32: 4 results in 11.4 s.
+2026-12-14 00:36:40,670 INFO btl.pipeline: heart seed 22 budget 64: 4 results in 11.5 s.
+2026-12-14 00:36:52,613 INFO btl.pipeline: heart seed 33 budget 8: 4 results in 11.9 s.
+2026-12-14 00:37:10,086 INFO btl.pipeline: heart seed 33 budget 16: 4 results in 17.4 s.
+2026-12-14 00:37:20,543 INFO btl.pipeline: heart seed 33 budget 32: 4 results in 10.5 s.
+2026-12-14 00:37:31,965 INFO btl.pipeline: heart seed 33 budget 64: 4 results in 11.4 s.
+2026-12-14 00:37:31,970 INFO root: Results in results/pilot_heart_classifiers_only.csv

@@ -3,23 +3,23 @@
 \toprule
 Method & 8 rows & 16 rows & 32 rows & 64 rows \\
 \midrule
-Jev (zero-shot) & 0.695 {\scriptsize$\pm$ 0.000} & 0.724 {\scriptsize$\pm$ 0.000} & 0.724 {\scriptsize$\pm$ 0.000} & 0.724 {\scriptsize$\pm$ 0.000} \\
-Jev (cal.) & 0.585 {\scriptsize$\pm$ 0.036} & 0.579 {\scriptsize$\pm$ 0.022} & 0.549 {\scriptsize$\pm$ 0.009} & 0.536 {\scriptsize$\pm$ 0.005} \\
+Jev (zero-shot) & 1.006 {\scriptsize$\pm$ 0.000} & 0.995 {\scriptsize$\pm$ 0.000} & 0.995 {\scriptsize$\pm$ 0.000} & 0.995 {\scriptsize$\pm$ 0.000} \\
+Jev (cal.) & 0.585 {\scriptsize$\pm$ 0.038} & 0.541 {\scriptsize$\pm$ 0.025} & 0.510 {\scriptsize$\pm$ 0.010} & 0.500 {\scriptsize$\pm$ 0.006} \\
 \midrule
-Logistic regression & 0.727 {\scriptsize$\pm$ 0.204} & 0.648 {\scriptsize$\pm$ 0.140} & 0.532 {\scriptsize$\pm$ 0.047} & 0.495 {\scriptsize$\pm$ 0.042} \\
-Random Forest & 0.598 {\scriptsize$\pm$ 0.049} & 0.584 {\scriptsize$\pm$ 0.037} & 0.547 {\scriptsize$\pm$ 0.052} & 0.493 {\scriptsize$\pm$ 0.024} \\
-LightGBM & 0.970 {\scriptsize$\pm$ 0.170} & 0.868 {\scriptsize$\pm$ 0.158} & 0.740 {\scriptsize$\pm$ 0.081} & 0.666 {\scriptsize$\pm$ 0.072} \\
-TabPFN-3.5 & 0.653 {\scriptsize$\pm$ 0.091} & 0.622 {\scriptsize$\pm$ 0.078} & 0.509 {\scriptsize$\pm$ 0.020} & 0.453 {\scriptsize$\pm$ 0.024} \\
+Logistic regression & 0.733 {\scriptsize$\pm$ 0.168} & 0.617 {\scriptsize$\pm$ 0.099} & 0.547 {\scriptsize$\pm$ 0.045} & 0.521 {\scriptsize$\pm$ 0.040} \\
+Random Forest & 0.620 {\scriptsize$\pm$ 0.043} & 0.556 {\scriptsize$\pm$ 0.034} & 0.524 {\scriptsize$\pm$ 0.042} & 0.502 {\scriptsize$\pm$ 0.042} \\
+LightGBM & 1.010 {\scriptsize$\pm$ 0.227} & 0.835 {\scriptsize$\pm$ 0.134} & 0.745 {\scriptsize$\pm$ 0.086} & 0.658 {\scriptsize$\pm$ 0.063} \\
+TabPFN-3.5 & 0.654 {\scriptsize$\pm$ 0.058} & 0.578 {\scriptsize$\pm$ 0.054} & 0.498 {\scriptsize$\pm$ 0.023} & 0.460 {\scriptsize$\pm$ 0.020} \\
 \midrule
-TabPFN + equal averaging & \textbf{0.564} {\scriptsize$\pm$ 0.018} & 0.575 {\scriptsize$\pm$ 0.019} & 0.529 {\scriptsize$\pm$ 0.014} & 0.500 {\scriptsize$\pm$ 0.015} \\
-TabPFN + weighted averaging & 0.613 {\scriptsize$\pm$ 0.113} & 0.580 {\scriptsize$\pm$ 0.073} & 0.497 {\scriptsize$\pm$ 0.024} & 0.451 {\scriptsize$\pm$ 0.022} \\
-TabPFN + cascade & 0.619 {\scriptsize$\pm$ 0.117} & 0.583 {\scriptsize$\pm$ 0.075} & 0.495 {\scriptsize$\pm$ 0.023} & 0.449 {\scriptsize$\pm$ 0.020} \\
-TabPFN + Jev as feature & 0.639 {\scriptsize$\pm$ 0.084} & 0.586 {\scriptsize$\pm$ 0.092} & 0.494 {\scriptsize$\pm$ 0.020} & \textbf{0.442} {\scriptsize$\pm$ 0.025} \\
-TabPFN + equal averaging (cal.) & 0.574 {\scriptsize$\pm$ 0.028} & \textbf{0.556} {\scriptsize$\pm$ 0.020} & 0.502 {\scriptsize$\pm$ 0.015} & 0.467 {\scriptsize$\pm$ 0.016} \\
-TabPFN + weighted averaging (cal.) & 0.609 {\scriptsize$\pm$ 0.116} & 0.569 {\scriptsize$\pm$ 0.077} & \textbf{0.490} {\scriptsize$\pm$ 0.023} & 0.451 {\scriptsize$\pm$ 0.022} \\
-TabPFN + cascade (cal.) & 0.619 {\scriptsize$\pm$ 0.115} & 0.576 {\scriptsize$\pm$ 0.073} & 0.491 {\scriptsize$\pm$ 0.022} & 0.446 {\scriptsize$\pm$ 0.020} \\
+TabPFN + equal averaging & \textbf{0.569} {\scriptsize$\pm$ 0.016} & 0.551 {\scriptsize$\pm$ 0.016} & 0.513 {\scriptsize$\pm$ 0.014} & 0.495 {\scriptsize$\pm$ 0.012} \\
+TabPFN + weighted averaging & 0.622 {\scriptsize$\pm$ 0.079} & 0.552 {\scriptsize$\pm$ 0.055} & 0.487 {\scriptsize$\pm$ 0.023} & 0.452 {\scriptsize$\pm$ 0.018} \\
+TabPFN + cascade & 0.617 {\scriptsize$\pm$ 0.072} & 0.556 {\scriptsize$\pm$ 0.055} & 0.488 {\scriptsize$\pm$ 0.024} & 0.455 {\scriptsize$\pm$ 0.017} \\
+TabPFN + Jev as feature & 0.640 {\scriptsize$\pm$ 0.055} & 0.551 {\scriptsize$\pm$ 0.064} & 0.481 {\scriptsize$\pm$ 0.021} & 0.450 {\scriptsize$\pm$ 0.021} \\
+TabPFN + equal averaging (cal.) & 0.586 {\scriptsize$\pm$ 0.026} & \textbf{0.529} {\scriptsize$\pm$ 0.020} & 0.481 {\scriptsize$\pm$ 0.015} & 0.456 {\scriptsize$\pm$ 0.014} \\
+TabPFN + weighted averaging (cal.) & 0.605 {\scriptsize$\pm$ 0.081} & 0.536 {\scriptsize$\pm$ 0.053} & 0.478 {\scriptsize$\pm$ 0.022} & 0.450 {\scriptsize$\pm$ 0.019} \\
+TabPFN + cascade (cal.) & 0.611 {\scriptsize$\pm$ 0.067} & 0.542 {\scriptsize$\pm$ 0.053} & \textbf{0.477} {\scriptsize$\pm$ 0.022} & \textbf{0.446} {\scriptsize$\pm$ 0.017} \\
 \midrule
-LightGBM + equal averaging & 0.597 {\scriptsize$\pm$ 0.067} & 0.584 {\scriptsize$\pm$ 0.032} & 0.541 {\scriptsize$\pm$ 0.023} & 0.521 {\scriptsize$\pm$ 0.016} \\
-LightGBM + equal averaging (cal.) & 0.600 {\scriptsize$\pm$ 0.063} & 0.562 {\scriptsize$\pm$ 0.033} & 0.507 {\scriptsize$\pm$ 0.021} & 0.482 {\scriptsize$\pm$ 0.015} \\
+LightGBM + equal averaging & 0.611 {\scriptsize$\pm$ 0.069} & 0.582 {\scriptsize$\pm$ 0.038} & 0.560 {\scriptsize$\pm$ 0.032} & 0.539 {\scriptsize$\pm$ 0.021} \\
+LightGBM + equal averaging (cal.) & 0.615 {\scriptsize$\pm$ 0.063} & 0.541 {\scriptsize$\pm$ 0.031} & 0.496 {\scriptsize$\pm$ 0.021} & 0.473 {\scriptsize$\pm$ 0.016} \\
 \bottomrule
 \end{tabular}

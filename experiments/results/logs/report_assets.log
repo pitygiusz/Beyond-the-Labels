@@ -1,0 +1,45 @@
+first 12 planned {'lightgbm': {'sum': 12, 'size': 16}, 'tabpfn': {'sum': 0, 'size': 16}}
+first 12 calibrated {'lightgbm': {'sum': 12, 'size': 12}, 'tabpfn': {'sum': 0, 'size': 12}}
+new 12 planned {'lightgbm': {'sum': 9, 'size': 16}, 'tabpfn': {'sum': 4, 'size': 16}}
+new 12 calibrated {'lightgbm': {'sum': 12, 'size': 12}, 'tabpfn': {'sum': 9, 'size': 12}}
+all 24 planned {'lightgbm': {'sum': 12, 'size': 16}, 'tabpfn': {'sum': 5, 'size': 16}}
+all 24 calibrated {'lightgbm': {'sum': 12, 'size': 12}, 'tabpfn': {'sum': 9, 'size': 12}}
+Better than both parts after Holm:
+reference                                       TDM    base
+family     budget base     method                          
+calibrated 16     lightgbm equal_avg_cal     0.0026  0.0000
+                           weighted_avg_cal  0.0010  0.0000
+                  tabpfn   cascade_cal       0.0094  0.0003
+                           equal_avg_cal     0.0012  0.0021
+                           weighted_avg_cal  0.0014  0.0136
+           32     lightgbm cascade_cal       0.0002  0.0001
+                           equal_avg_cal     0.0000  0.0000
+                           weighted_avg_cal  0.0000  0.0000
+                  tabpfn   cascade_cal       0.0000  0.0002
+                           equal_avg_cal     0.0000  0.0130
+                           weighted_avg_cal  0.0000  0.0130
+           64     lightgbm cascade_cal       0.0000  0.0000
+                           equal_avg_cal     0.0000  0.0000
+                           weighted_avg_cal  0.0000  0.0000
+planned    16     lightgbm equal_avg         0.0033  0.0000
+                           weighted_avg      0.0136  0.0000
+           32     lightgbm cascade           0.0010  0.0006
+                           equal_avg         0.0001  0.0000
+                           weighted_avg      0.0003  0.0000
+                  tabpfn   tdm_feature       0.0000  0.0014
+           64     lightgbm cascade           0.0000  0.0002
+                           equal_avg         0.0000  0.0005
+                           weighted_avg      0.0000  0.0000
+                  tabpfn   tdm_feature       0.0000  0.0431
+8 CD 3.89 {'tabpfn+equal_avg': 3.32, 'tabpfn+cascade': 4.57, 'tabpfn+weighted_avg': 5.11, 'lightgbm+equal_avg': 5.32, 'rf': 5.82, 'tabpfn+tdm_feature': 5.86, 'lightgbm+weighted_avg': 6.5, 'TDM': 6.86, 'lightgbm+cascade': 7.27, 'tabpfn': 7.32, 'logreg': 8.91, 'lightgbm+tdm_feature': 11.93, 'lightgbm': 12.2} outside CD of best: ['lightgbm+cascade', 'tabpfn', 'logreg', 'lightgbm+tdm_feature', 'lightgbm']
+16 CD 3.72 {'tabpfn+equal_avg': 4.42, 'tabpfn+weighted_avg': 4.56, 'tabpfn+cascade': 4.79, 'tabpfn+tdm_feature': 4.83, 'rf': 5.38, 'lightgbm+equal_avg': 6.0, 'tabpfn': 6.23, 'lightgbm+weighted_avg': 6.77, 'logreg': 7.58, 'lightgbm+cascade': 8.04, 'TDM': 9.06, 'lightgbm+tdm_feature': 11.5, 'lightgbm': 11.83} outside CD of best: ['TDM', 'lightgbm+tdm_feature', 'lightgbm']
+32 CD 3.72 {'tabpfn+tdm_feature': 3.33, 'tabpfn+cascade': 3.71, 'tabpfn+weighted_avg': 3.9, 'tabpfn+equal_avg': 4.27, 'tabpfn': 5.17, 'rf': 6.46, 'logreg': 7.0, 'lightgbm+equal_avg': 7.15, 'lightgbm+cascade': 7.9, 'lightgbm+weighted_avg': 8.0, 'TDM': 10.75, 'lightgbm+tdm_feature': 11.38, 'lightgbm': 12.0} outside CD of best: ['lightgbm+equal_avg', 'lightgbm+cascade', 'lightgbm+weighted_avg', 'TDM', 'lightgbm+tdm_feature', 'lightgbm']
+64 CD 3.72 {'tabpfn+tdm_feature': 3.04, 'tabpfn+weighted_avg': 3.23, 'tabpfn': 3.58, 'tabpfn+cascade': 3.73, 'tabpfn+equal_avg': 5.38, 'rf': 6.12, 'logreg': 7.08, 'lightgbm+weighted_avg': 7.96, 'lightgbm+cascade': 8.33, 'lightgbm+equal_avg': 8.54, 'lightgbm': 11.12, 'lightgbm+tdm_feature': 11.38, 'TDM': 11.5} outside CD of best: ['logreg', 'lightgbm+weighted_avg', 'lightgbm+cascade', 'lightgbm+equal_avg', 'lightgbm', 'lightgbm+tdm_feature', 'TDM']
+model     TDM  TDM_calibrated  ...  tabpfn+equal_avg  tabpfn+equal_avg_cal
+budget                         ...                                        
+8       1.006           0.585  ...             0.569                 0.586
+16      1.006           0.516  ...             0.518                 0.497
+32      1.006           0.491  ...             0.492                 0.460
+64      1.006           0.483  ...             0.479                 0.442
+
+[4 rows x 8 columns]

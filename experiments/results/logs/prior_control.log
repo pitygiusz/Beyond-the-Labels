@@ -1,0 +1,223 @@
+Check against the stored results: 3384 rows, 0 missing, largest difference 2.2e-16
+
+tabpfn: Holm within budget, comparison and family (6 tests)
+ budget           method                      test  wins  n  mean_first  mean_second   change      p  p_holm
+      8          cascade              jev vs prior    15 22      0.6168       0.6444  -2.9861 0.0273  0.1638
+      8      cascade_cal              jev vs prior    17 22      0.6106       0.6497  -5.7245 0.0013  0.0050
+      8        equal_avg              jev vs prior    15 22      0.5690       0.5811  -5.1485 0.1560  0.6444
+      8    equal_avg_cal              jev vs prior    19 22      0.5864       0.6370  -6.4906 0.0003  0.0018
+      8     weighted_avg              jev vs prior    13 22      0.6220       0.6487  -2.1158 0.1289  0.6444
+      8 weighted_avg_cal              jev vs prior    18 22      0.6047       0.6525  -4.5166 0.0032  0.0065
+     16          cascade              jev vs prior    17 24      0.5557       0.5730  -2.3749 0.0738  0.3690
+     16      cascade_cal              jev vs prior    20 24      0.5421       0.5862  -3.8249 0.0001  0.0005
+     16        equal_avg              jev vs prior    16 24      0.5506       0.5672  -4.8117 0.2405  0.9621
+     16    equal_avg_cal              jev vs prior    20 24      0.5288       0.5889  -7.7667 0.0000  0.0003
+     16     weighted_avg              jev vs prior    17 24      0.5519       0.5840  -1.3871 0.0225  0.1352
+     16 weighted_avg_cal              jev vs prior    18 24      0.5361       0.5913  -3.0362 0.0042  0.0042
+     32          cascade              jev vs prior    17 24      0.4881       0.5020  -0.6699 0.0564  0.2821
+     32      cascade_cal              jev vs prior    23 24      0.4772       0.5027  -3.8617 0.0000  0.0000
+     32        equal_avg              jev vs prior    15 24      0.5130       0.5289  -5.3976 0.3165  1.0000
+     32    equal_avg_cal              jev vs prior    21 24      0.4805       0.5322  -8.2350 0.0000  0.0000
+     32     weighted_avg              jev vs prior    17 24      0.4867       0.5030  -2.4960 0.0035  0.0210
+     32 weighted_avg_cal              jev vs prior    19 24      0.4777       0.5033  -4.9681 0.0004  0.0007
+     64          cascade              jev vs prior    14 24      0.4546       0.4591  -0.5082 0.3165  1.0000
+     64      cascade_cal              jev vs prior    20 24      0.4455       0.4587  -1.7451 0.0019  0.0038
+     64        equal_avg              jev vs prior    15 24      0.4949       0.5052  -3.8687 0.4389  1.0000
+     64    equal_avg_cal              jev vs prior    22 24      0.4563       0.5057  -8.2123 0.0000  0.0000
+     64     weighted_avg              jev vs prior    19 24      0.4522       0.4590  -1.0064 0.0037  0.0220
+     64 weighted_avg_cal              jev vs prior    16 24      0.4496       0.4583  -1.1229 0.0309  0.0309
+      8      cascade_cal jev vs uncalibrated prior    16 22      0.6106       0.6444  -2.7957 0.0103  0.0619
+      8    equal_avg_cal jev vs uncalibrated prior    10 22      0.5864       0.5811   1.8001 0.8736  1.0000
+      8 weighted_avg_cal jev vs uncalibrated prior    15 22      0.6047       0.6487  -2.4356 0.0229  0.1146
+     16      cascade_cal jev vs uncalibrated prior    20 24      0.5421       0.5730  -3.8036 0.0003  0.0017
+     16    equal_avg_cal jev vs uncalibrated prior    19 24      0.5288       0.5672  -4.7125 0.0022  0.0112
+     16 weighted_avg_cal jev vs uncalibrated prior    18 24      0.5361       0.5840  -2.5746 0.0042  0.0156
+     32      cascade_cal jev vs uncalibrated prior    23 24      0.4772       0.5020  -3.8889 0.0000  0.0000
+     32    equal_avg_cal jev vs uncalibrated prior    21 24      0.4805       0.5289  -7.4978 0.0000  0.0000
+     32 weighted_avg_cal jev vs uncalibrated prior    19 24      0.4777       0.5030  -5.0558 0.0004  0.0008
+     64      cascade_cal jev vs uncalibrated prior    20 24      0.4455       0.4591  -1.8203 0.0019  0.0038
+     64    equal_avg_cal jev vs uncalibrated prior    22 24      0.4563       0.5052  -8.2186 0.0000  0.0000
+     64 weighted_avg_cal jev vs uncalibrated prior    16 24      0.4496       0.4590  -1.1270 0.0186  0.0186
+      8          cascade            jev vs uniform    19 22      0.6168       0.6635  -6.2287 0.0000  0.0002
+      8      cascade_cal            jev vs uniform    20 22      0.6106       0.6635  -6.3331 0.0000  0.0000
+      8        equal_avg            jev vs uniform    19 22      0.5690       0.6576 -13.9087 0.0006  0.0024
+      8    equal_avg_cal            jev vs uniform    21 22      0.5864       0.6576  -9.6727 0.0000  0.0000
+      8     weighted_avg            jev vs uniform    19 22      0.6220       0.6709  -5.0080 0.0004  0.0021
+      8 weighted_avg_cal            jev vs uniform    21 22      0.6047       0.6709  -8.4535 0.0001  0.0003
+     16          cascade            jev vs uniform    19 24      0.5557       0.5946  -3.0955 0.0035  0.0140
+     16      cascade_cal            jev vs uniform    23 24      0.5421       0.5907  -4.3316 0.0000  0.0000
+     16        equal_avg            jev vs uniform    20 24      0.5506       0.6294  -9.8318 0.0003  0.0019
+     16    equal_avg_cal            jev vs uniform    23 24      0.5288       0.5977  -9.0634 0.0000  0.0000
+     16     weighted_avg            jev vs uniform    21 24      0.5519       0.6012  -3.5209 0.0007  0.0037
+     16 weighted_avg_cal            jev vs uniform    21 24      0.5361       0.5966  -3.1042 0.0002  0.0002
+     32          cascade            jev vs uniform    17 24      0.4881       0.5082  -2.0893 0.0015  0.0093
+     32      cascade_cal            jev vs uniform    23 24      0.4772       0.5028  -3.8368 0.0000  0.0000
+     32        equal_avg            jev vs uniform    20 24      0.5130       0.5744 -10.0065 0.0025  0.0126
+     32    equal_avg_cal            jev vs uniform    23 24      0.4805       0.5354  -8.7503 0.0000  0.0000
+     32     weighted_avg            jev vs uniform    17 24      0.4867       0.5023  -2.1787 0.0027  0.0126
+     32 weighted_avg_cal            jev vs uniform    19 24      0.4777       0.5032  -4.5909 0.0004  0.0007
+     64          cascade            jev vs uniform    11 24      0.4546       0.4603   0.1796 0.8334  1.0000
+     64      cascade_cal            jev vs uniform    18 24      0.4455       0.4576  -1.7084 0.0047  0.0094
+     64        equal_avg            jev vs uniform    20 24      0.4949       0.5488  -7.7204 0.0043  0.0260
+     64    equal_avg_cal            jev vs uniform    23 24      0.4563       0.5070  -8.3354 0.0000  0.0000
+     64     weighted_avg            jev vs uniform    12 24      0.4522       0.4564  -0.2745 0.1138  0.5688
+     64 weighted_avg_cal            jev vs uniform    16 24      0.4496       0.4580  -1.1454 0.0309  0.0309
+      8          cascade            prior vs alone    11 22      0.6444       0.6538  -0.3681 0.0929  0.1857
+      8      cascade_cal            prior vs alone    13 22      0.6497       0.6538  -0.3630 0.2615  0.5230
+      8        equal_avg            prior vs alone    17 22      0.5811       0.6538  -8.5054 0.0066  0.0199
+      8    equal_avg_cal            prior vs alone    14 22      0.6370       0.6538  -2.0281 0.1129  0.3386
+      8     weighted_avg            prior vs alone    13 22      0.6487       0.6538  -0.8050 0.3271  0.3271
+      8 weighted_avg_cal            prior vs alone    13 22      0.6525       0.6538  -0.4220 0.7990  0.7990
+     16          cascade            prior vs alone     8 24      0.5730       0.5784   0.0932 0.2443  0.4885
+     16      cascade_cal            prior vs alone     6 24      0.5862       0.5784   0.2619 0.0228  0.0456
+     16        equal_avg            prior vs alone    12 24      0.5672       0.5784  -0.0712 0.8996  0.8996
+     16    equal_avg_cal            prior vs alone     9 24      0.5889       0.5784   2.0249 0.0604  0.0604
+     16     weighted_avg            prior vs alone     5 24      0.5840       0.5784   0.1612 0.1119  0.3358
+     16 weighted_avg_cal            prior vs alone     5 24      0.5913       0.5784   0.7438 0.0046  0.0138
+     32          cascade            prior vs alone     5 24      0.5020       0.4976   0.3875 0.0043  0.0130
+     32      cascade_cal            prior vs alone     5 24      0.5027       0.4976   0.4903 0.0031  0.0075
+     32        equal_avg            prior vs alone     7 24      0.5289       0.4976   2.0248 0.0053  0.0130
+     32    equal_avg_cal            prior vs alone     6 24      0.5322       0.4976   2.4505 0.0025  0.0075
+     32     weighted_avg            prior vs alone     4 24      0.5030       0.4976   0.9922 0.0222  0.0222
+     32 weighted_avg_cal            prior vs alone     4 24      0.5033       0.4976   0.9516 0.0198  0.0198
+     64          cascade            prior vs alone     5 24      0.4591       0.4601   0.6044 0.0089  0.0178
+     64      cascade_cal            prior vs alone     5 24      0.4587       0.4601   0.5101 0.0099  0.0197
+     64        equal_avg            prior vs alone     3 24      0.5052       0.4601   5.6209 0.0002  0.0007
+     64    equal_avg_cal            prior vs alone     3 24      0.5057       0.4601   5.6100 0.0002  0.0006
+     64     weighted_avg            prior vs alone     3 24      0.4590       0.4601   0.3773 0.0174  0.0178
+     64 weighted_avg_cal            prior vs alone     3 24      0.4583       0.4601   0.3816 0.0174  0.0197
+      8          cascade          uniform vs alone     4 22      0.6635       0.6538   0.9590 0.0029  0.0057
+      8      cascade_cal          uniform vs alone     4 22      0.6635       0.6538   0.9590 0.0029  0.0057
+      8        equal_avg          uniform vs alone     8 22      0.6576       0.6538   1.3819 0.2756  0.2756
+      8    equal_avg_cal          uniform vs alone     8 22      0.6576       0.6538   1.3819 0.2756  0.2756
+      8     weighted_avg          uniform vs alone     4 22      0.6709       0.6538   2.4989 0.0004  0.0013
+      8 weighted_avg_cal          uniform vs alone     4 22      0.6709       0.6538   2.4989 0.0004  0.0013
+     16          cascade          uniform vs alone     2 24      0.5946       0.5784   1.8292 0.0003  0.0004
+     16      cascade_cal          uniform vs alone     3 24      0.5907       0.5784   0.9878 0.0004  0.0010
+     16        equal_avg          uniform vs alone     2 24      0.6294       0.5784   8.6254 0.0001  0.0004
+     16    equal_avg_cal          uniform vs alone     5 24      0.5977       0.5784   2.9563 0.0043  0.0043
+     16     weighted_avg          uniform vs alone     0 24      0.6012       0.5784   3.1419 0.0001  0.0004
+     16 weighted_avg_cal          uniform vs alone     1 24      0.5966       0.5784   1.7725 0.0003  0.0010
+     32          cascade          uniform vs alone     2 24      0.5082       0.4976   0.9378 0.0003  0.0008
+     32      cascade_cal          uniform vs alone     6 24      0.5028       0.4976   0.5912 0.0065  0.0130
+     32        equal_avg          uniform vs alone     1 24      0.5744       0.4976  10.7706 0.0000  0.0000
+     32    equal_avg_cal          uniform vs alone     6 24      0.5354       0.4976   3.5378 0.0012  0.0037
+     32     weighted_avg          uniform vs alone     3 24      0.5023       0.4976   0.0000 0.0303  0.0303
+     32 weighted_avg_cal          uniform vs alone     4 24      0.5032       0.4976   0.8538 0.0386  0.0386
+     64          cascade          uniform vs alone     8 24      0.4603       0.4601   0.0789 0.1909  0.3461
+     64      cascade_cal          uniform vs alone     5 24      0.4576       0.4601   0.4444 0.0203  0.0405
+     64        equal_avg          uniform vs alone     1 24      0.5488       0.4601  13.1337 0.0000  0.0000
+     64    equal_avg_cal          uniform vs alone     3 24      0.5070       0.4601   5.7676 0.0002  0.0006
+     64     weighted_avg          uniform vs alone     2 24      0.4564       0.4601   0.0000 0.1731  0.3461
+     64 weighted_avg_cal          uniform vs alone     3 24      0.4580       0.4601   0.1099 0.0268  0.0405
+
+lightgbm: Holm within budget, comparison and family (6 tests)
+ budget           method                      test  wins  n  mean_first  mean_second   change      p  p_holm
+      8          cascade              jev vs prior    13 22      0.6980       0.6996  -3.3906 0.6789  1.0000
+      8      cascade_cal              jev vs prior    19 22      0.6580       0.7285  -4.8853 0.0004  0.0021
+      8        equal_avg              jev vs prior    12 22      0.6113       0.6011  -1.9464 0.8237  1.0000
+      8    equal_avg_cal              jev vs prior    18 22      0.6152       0.6569  -4.0186 0.0015  0.0050
+      8     weighted_avg              jev vs prior    11 22      0.6617       0.6522  -0.9925 0.9493  1.0000
+      8 weighted_avg_cal              jev vs prior    17 22      0.6349       0.6827  -7.0036 0.0083  0.0083
+     16          cascade              jev vs prior    11 24      0.6359       0.6175   1.9578 0.5646  1.0000
+     16      cascade_cal              jev vs prior    19 24      0.5922       0.6333  -3.9341 0.0005  0.0015
+     16        equal_avg              jev vs prior    12 24      0.5821       0.5733  -0.6577 0.8774  1.0000
+     16    equal_avg_cal              jev vs prior    20 24      0.5407       0.5924  -5.8211 0.0002  0.0007
+     16     weighted_avg              jev vs prior    12 24      0.6063       0.6052  -1.8105 0.9664  1.0000
+     16 weighted_avg_cal              jev vs prior    19 24      0.5461       0.6200  -7.7576 0.0007  0.0015
+     32          cascade              jev vs prior    12 24      0.5828       0.5638  -0.0642 0.9757  1.0000
+     32      cascade_cal              jev vs prior    19 24      0.5211       0.5655  -5.8213 0.0007  0.0007
+     32        equal_avg              jev vs prior    12 24      0.5601       0.5415   0.0755 0.7257  1.0000
+     32    equal_avg_cal              jev vs prior    21 24      0.4964       0.5445  -5.8213 0.0000  0.0000
+     32     weighted_avg              jev vs prior    11 24      0.5714       0.5493   1.7288 0.7257  1.0000
+     32 weighted_avg_cal              jev vs prior    22 24      0.5039       0.5520  -5.1072 0.0000  0.0000
+     64          cascade              jev vs prior    11 24      0.5359       0.5169   1.3027 0.5457  1.0000
+     64      cascade_cal              jev vs prior    23 24      0.4754       0.5172  -5.5504 0.0000  0.0000
+     64        equal_avg              jev vs prior    12 24      0.5387       0.5180   0.1963 0.6231  1.0000
+     64    equal_avg_cal              jev vs prior    23 24      0.4727       0.5185  -5.6261 0.0000  0.0000
+     64     weighted_avg              jev vs prior    12 24      0.5246       0.5068  -0.3858 0.7048  1.0000
+     64 weighted_avg_cal              jev vs prior    23 24      0.4686       0.5070  -7.1118 0.0000  0.0000
+      8      cascade_cal jev vs uncalibrated prior    12 22      0.6580       0.6996  -1.0012 0.4434  1.0000
+      8    equal_avg_cal jev vs uncalibrated prior     8 22      0.6152       0.6011   2.6908 0.4434  1.0000
+      8 weighted_avg_cal jev vs uncalibrated prior    12 22      0.6349       0.6522  -1.1802 0.5235  1.0000
+     16      cascade_cal jev vs uncalibrated prior    19 24      0.5922       0.6175  -3.6182 0.0039  0.0156
+     16    equal_avg_cal jev vs uncalibrated prior    17 24      0.5407       0.5733  -4.1208 0.0043  0.0156
+     16 weighted_avg_cal jev vs uncalibrated prior    17 24      0.5461       0.6052  -7.3082 0.0072  0.0156
+     32      cascade_cal jev vs uncalibrated prior    19 24      0.5211       0.5638  -5.7465 0.0008  0.0008
+     32    equal_avg_cal jev vs uncalibrated prior    21 24      0.4964       0.5415  -5.7465 0.0000  0.0000
+     32 weighted_avg_cal jev vs uncalibrated prior    22 24      0.5039       0.5493  -4.9251 0.0000  0.0000
+     64      cascade_cal jev vs uncalibrated prior    22 24      0.4754       0.5169  -5.6096 0.0000  0.0000
+     64    equal_avg_cal jev vs uncalibrated prior    22 24      0.4727       0.5180  -5.6784 0.0000  0.0000
+     64 weighted_avg_cal jev vs uncalibrated prior    21 24      0.4686       0.5068  -7.0175 0.0000  0.0000
+      8          cascade            jev vs uniform    16 22      0.6980       0.7480  -7.7757 0.0794  0.1589
+      8      cascade_cal            jev vs uniform    21 22      0.6580       0.7480  -7.2589 0.0000  0.0000
+      8        equal_avg            jev vs uniform    17 22      0.6113       0.6797 -11.9023 0.0103  0.0310
+      8    equal_avg_cal            jev vs uniform    21 22      0.6152       0.6797  -7.7615 0.0000  0.0000
+      8     weighted_avg            jev vs uniform    15 22      0.6617       0.7123  -8.0977 0.1465  0.1589
+      8 weighted_avg_cal            jev vs uniform    20 22      0.6349       0.7123 -10.5771 0.0002  0.0003
+     16          cascade            jev vs uniform    16 24      0.6359       0.6607  -4.6238 0.1780  0.2518
+     16      cascade_cal            jev vs uniform    21 24      0.5922       0.6389  -4.3188 0.0001  0.0002
+     16        equal_avg            jev vs uniform    16 24      0.5821       0.6248  -6.3663 0.0839  0.2518
+     16    equal_avg_cal            jev vs uniform    21 24      0.5407       0.5986  -5.9817 0.0000  0.0001
+     16     weighted_avg            jev vs uniform    16 24      0.6063       0.6512  -5.8887 0.1140  0.2518
+     16 weighted_avg_cal            jev vs uniform    20 24      0.5461       0.6284  -8.0296 0.0000  0.0001
+     32          cascade            jev vs uniform    17 24      0.5828       0.5967  -4.6370 0.1618  0.4854
+     32      cascade_cal            jev vs uniform    20 24      0.5211       0.5654  -6.2761 0.0007  0.0007
+     32        equal_avg            jev vs uniform    17 24      0.5601       0.5799  -5.4165 0.2405  0.4854
+     32    equal_avg_cal            jev vs uniform    21 24      0.4964       0.5460  -6.0371 0.0000  0.0000
+     32     weighted_avg            jev vs uniform    17 24      0.5714       0.5750  -3.7827 0.2405  0.4854
+     32 weighted_avg_cal            jev vs uniform    20 24      0.5039       0.5521  -4.7662 0.0000  0.0000
+     64          cascade            jev vs uniform    14 24      0.5359       0.5390  -2.0707 0.4389  1.0000
+     64      cascade_cal            jev vs uniform    22 24      0.4754       0.5170  -5.3323 0.0000  0.0000
+     64        equal_avg            jev vs uniform    16 24      0.5387       0.5533  -3.5408 0.2768  1.0000
+     64    equal_avg_cal            jev vs uniform    22 24      0.4727       0.5185  -5.4390 0.0000  0.0000
+     64     weighted_avg            jev vs uniform    16 24      0.5246       0.5257  -4.5295 0.2643  1.0000
+     64 weighted_avg_cal            jev vs uniform    22 24      0.4686       0.5074  -7.3421 0.0000  0.0000
+      8          cascade            prior vs alone    21 22      0.6996       1.0095 -31.4531 0.0001  0.0002
+      8      cascade_cal            prior vs alone    21 22      0.7285       1.0095 -28.7507 0.0001  0.0002
+      8        equal_avg            prior vs alone    22 22      0.6011       1.0095 -41.4097 0.0000  0.0000
+      8    equal_avg_cal            prior vs alone    22 22      0.6569       1.0095 -35.4725 0.0000  0.0000
+      8     weighted_avg            prior vs alone    22 22      0.6522       1.0095 -35.3214 0.0000  0.0000
+      8 weighted_avg_cal            prior vs alone    22 22      0.6827       1.0095 -33.4527 0.0000  0.0000
+     16          cascade            prior vs alone    24 24      0.6175       0.8348 -25.3635 0.0000  0.0000
+     16      cascade_cal            prior vs alone    24 24      0.6333       0.8348 -21.4093 0.0000  0.0000
+     16        equal_avg            prior vs alone    24 24      0.5733       0.8348 -30.9970 0.0000  0.0000
+     16    equal_avg_cal            prior vs alone    24 24      0.5924       0.8348 -26.1913 0.0000  0.0000
+     16     weighted_avg            prior vs alone    23 24      0.6052       0.8348 -26.0669 0.0000  0.0000
+     16 weighted_avg_cal            prior vs alone    23 24      0.6200       0.8348 -21.6535 0.0000  0.0000
+     32          cascade            prior vs alone    21 24      0.5638       0.7450 -23.5280 0.0000  0.0002
+     32      cascade_cal            prior vs alone    21 24      0.5655       0.7450 -23.5391 0.0000  0.0002
+     32        equal_avg            prior vs alone    23 24      0.5415       0.7450 -26.3210 0.0000  0.0000
+     32    equal_avg_cal            prior vs alone    23 24      0.5445       0.7450 -26.3733 0.0000  0.0000
+     32     weighted_avg            prior vs alone    23 24      0.5493       0.7450 -22.5343 0.0000  0.0000
+     32 weighted_avg_cal            prior vs alone    23 24      0.5520       0.7450 -22.4914 0.0000  0.0000
+     64          cascade            prior vs alone    24 24      0.5169       0.6578 -21.8003 0.0000  0.0000
+     64      cascade_cal            prior vs alone    24 24      0.5172       0.6578 -21.6591 0.0000  0.0000
+     64        equal_avg            prior vs alone    22 24      0.5180       0.6578 -21.8003 0.0000  0.0001
+     64    equal_avg_cal            prior vs alone    22 24      0.5185       0.6578 -21.6591 0.0000  0.0001
+     64     weighted_avg            prior vs alone    23 24      0.5068       0.6578 -21.4210 0.0000  0.0000
+     64 weighted_avg_cal            prior vs alone    23 24      0.5070       0.6578 -21.3333 0.0000  0.0000
+      8          cascade          uniform vs alone    21 22      0.7480       1.0095 -27.1842 0.0001  0.0002
+      8      cascade_cal          uniform vs alone    21 22      0.7480       1.0095 -27.1842 0.0001  0.0002
+      8        equal_avg          uniform vs alone    22 22      0.6797       1.0095 -32.2311 0.0000  0.0000
+      8    equal_avg_cal          uniform vs alone    22 22      0.6797       1.0095 -32.2311 0.0000  0.0000
+      8     weighted_avg          uniform vs alone    22 22      0.7123       1.0095 -29.4735 0.0000  0.0000
+      8 weighted_avg_cal          uniform vs alone    22 22      0.7123       1.0095 -29.4735 0.0000  0.0000
+     16          cascade          uniform vs alone    21 24      0.6607       0.8348 -16.3876 0.0000  0.0000
+     16      cascade_cal          uniform vs alone    23 24      0.6389       0.8348 -20.5451 0.0000  0.0000
+     16        equal_avg          uniform vs alone    22 24      0.6248       0.8348 -24.2485 0.0000  0.0000
+     16    equal_avg_cal          uniform vs alone    24 24      0.5986       0.8348 -26.1759 0.0000  0.0000
+     16     weighted_avg          uniform vs alone    21 24      0.6512       0.8348 -19.8788 0.0000  0.0000
+     16 weighted_avg_cal          uniform vs alone    22 24      0.6284       0.8348 -21.6535 0.0000  0.0000
+     32          cascade          uniform vs alone    18 24      0.5967       0.7450 -17.0875 0.0003  0.0008
+     32      cascade_cal          uniform vs alone    21 24      0.5654       0.7450 -23.4841 0.0001  0.0002
+     32        equal_avg          uniform vs alone    20 24      0.5799       0.7450 -19.0246 0.0000  0.0002
+     32    equal_avg_cal          uniform vs alone    23 24      0.5460       0.7450 -26.2625 0.0000  0.0000
+     32     weighted_avg          uniform vs alone    21 24      0.5750       0.7450 -19.1264 0.0000  0.0000
+     32 weighted_avg_cal          uniform vs alone    23 24      0.5521       0.7450 -22.9234 0.0000  0.0000
+     64          cascade          uniform vs alone    21 24      0.5390       0.6578 -13.0753 0.0000  0.0002
+     64      cascade_cal          uniform vs alone    24 24      0.5170       0.6578 -22.1049 0.0000  0.0000
+     64        equal_avg          uniform vs alone    18 24      0.5533       0.6578 -15.1638 0.0031  0.0094
+     64    equal_avg_cal          uniform vs alone    22 24      0.5185       0.6578 -22.1049 0.0000  0.0001
+     64     weighted_avg          uniform vs alone    20 24      0.5257       0.6578 -18.8820 0.0001  0.0002
+     64 weighted_avg_cal          uniform vs alone    23 24      0.5074       0.6578 -21.5550 0.0000  0.0000

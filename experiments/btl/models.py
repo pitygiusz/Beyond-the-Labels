@@ -41,6 +41,18 @@ def _tabpfn(seed: int, params: dict) -> Any:
     return TabPFNClassifier(**{"random_state": seed, **params})
 
 
+def _free_gpu_memory() -> None:
+    """Return the memory that PyTorch caches between predictions."""
+    import gc
+
+    import torch
+    gc.collect()
+    if torch.backends.mps.is_available():
+        torch.mps.empty_cache()
+    elif torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 @dataclass(frozen=True)
 class ModelSpec:
     build: Callable[[int, dict], Any]
@@ -49,13 +61,15 @@ class ModelSpec:
     module: str
     label: str
     default_params: dict = field(default_factory=dict)
+    predict_batch_size: int = 10_000
 
 
 MODEL_REGISTRY: dict[str, ModelSpec] = {
     "logreg": ModelSpec(_logreg, impute=True, scale=True, module="sklearn", label="Logistic regression"),
     "rf": ModelSpec(_random_forest, impute=True, scale=False, module="sklearn", label="Random Forest"),
     "lightgbm": ModelSpec(_lightgbm, impute=False, scale=False, module="lightgbm", label="LightGBM"),
-    "tabpfn": ModelSpec(_tabpfn, impute=False, scale=False, module="tabpfn", label="TabPFN"),
+    "tabpfn": ModelSpec(_tabpfn, impute=False, scale=False, module="tabpfn", label="TabPFN",
+                        predict_batch_size=500),
 }
 
 
@@ -89,7 +103,7 @@ class TabularClassifier:
 
     def __init__(self, model: str, n_classes: int, categorical_features: list[str],
                  numeric_features: list[str], seed: int = 0, params: dict | None = None,
-                 predict_batch_size: int = 10_000) -> None:
+                 predict_batch_size: int | None = None) -> None:
         if model not in MODEL_REGISTRY:
             raise KeyError(f"Unknown model {model!r}.")
         self.model = model
@@ -98,7 +112,8 @@ class TabularClassifier:
         self.numeric_features = list(numeric_features)
         self.seed = seed
         self.params = dict(params or {})
-        self.predict_batch_size = predict_batch_size
+        # Test rows do not influence each other; batches only limit the GPU memory.
+        self.predict_batch_size = predict_batch_size or self.spec.predict_batch_size
 
     @property
     def spec(self) -> ModelSpec:
@@ -117,12 +132,25 @@ class TabularClassifier:
 
     def predict_proba(self, X: pd.DataFrame, extra: np.ndarray | None = None) -> np.ndarray:
         Z = self._design(X, extra)
-        parts = [self.estimator_.predict_proba(Z[i:i + self.predict_batch_size])
+        parts = [self._predict_batch(Z[i:i + self.predict_batch_size])
                  for i in range(0, len(Z), self.predict_batch_size)]
         raw = np.vstack(parts) if parts else np.empty((0, len(self.classes_)))
         proba = np.zeros((len(Z), self.n_classes))
         proba[:, self.classes_] = raw
         return proba
+
+    def _predict_batch(self, Z: np.ndarray) -> np.ndarray:
+        """Predict one batch; if the GPU memory runs out, free it and halve the batch."""
+        try:
+            return self.estimator_.predict_proba(Z)
+        except Exception as error:
+            if "OutOfMemory" not in type(error).__name__ or len(Z) < 2:
+                raise
+        finally:
+            if self.model == "tabpfn":
+                _free_gpu_memory()
+        half = len(Z) // 2
+        return np.vstack([self._predict_batch(Z[:half]), self._predict_batch(Z[half:])])
 
     def _design(self, X: pd.DataFrame, extra: np.ndarray | None) -> np.ndarray:
         Z = self.preprocessor_.transform(X)

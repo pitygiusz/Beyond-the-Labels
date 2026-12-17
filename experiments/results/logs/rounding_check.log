@@ -1,0 +1,14 @@
+Share of test rows with a zero: {'adult': np.float64(0.09), 'bank': np.float64(0.0), 'car': np.float64(0.65), 'german': np.float64(0.01), 'brazil': np.float64(0.0), 'football': np.float64(0.05), 'gplay': np.float64(0.0), 'nhanes': np.float64(0.61), 'recalls': np.float64(0.03), 'smartphone': np.float64(0.01), 'stackoverflow': np.float64(0.11), 'yrbs': np.float64(0.54)}
+Mean log loss of Jev alone, stored and floored:
+          TDM    TDM
+budget              
+8       1.006  0.755
+16      0.995  0.764
+32      0.995  0.764
+64      0.995  0.764
+
+planned: 1 of 64 significance decisions change
+ budget   base       method reference  wins  n  change      p  p_holm  change_floored  p_holm_floored
+      8 tabpfn weighted_avg      base    17 22 -3.4658 0.0055  0.0549         -3.4658          0.0331
+
+calibrated: 0 of 48 significance decisions change

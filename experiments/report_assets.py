@@ -2,8 +2,8 @@
 
     python report_assets.py        # writes ../report/tables/*.tex and ../report/figures/*.pdf
 
-The Jev diagnostics (reliability diagrams, AUC, ECE) need results/predictions/jev_idcal/,
-which is not in the repository: rebuild it with the jev_idcal command of the report.
+The Jev diagnostics (reliability diagrams, AUC, ECE) need the saved predictions of the runs
+jev_idcal and jev_new, which are not in the repository: run the experiments to rebuild them.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from analyze import load, per_dataset
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-PREDICTIONS = RESULTS / "predictions" / "jev_idcal"
+PREDICTIONS = RESULTS / "predictions"
 TABLES = HERE.parent / "report" / "tables"
 FIGURES = HERE.parent / "report" / "figures"
 BUDGETS = (8, 16, 32, 64)
@@ -34,9 +34,14 @@ NAMES = {"TDM": "Jev (zero-shot)", "TDM_calibrated": "Jev (cal.)", "TDM_calibrat
          "logreg": "Logistic regression", "rf": "Random Forest", "lightgbm": "LightGBM", "tabpfn": "TabPFN-3.5"}
 METHODS = {"equal_avg": "equal averaging", "weighted_avg": "weighted averaging", "cascade": "cascade",
            "tdm_feature": "Jev as feature"}
-DATASETS = {"adult": "Adult", "bank": "Bank", "blood": "Blood", "breast": "Breast", "california": "California",
+FIRST = {"adult": "Adult", "bank": "Bank", "blood": "Blood", "breast": "Breast", "california": "California",
             "car": "Car", "diabetes": "Diabetes", "german": "German", "heart": "Heart", "jungle": "Jungle chess",
             "telco": "Telco", "titanic": "Titanic"}
+NEW = {"brazil": "Brazil election", "football": "Football", "gbroads": "GB road accidents", "gplay": "Google Play",
+       "nhanes": "NHANES diabetes", "pakwheels": "PakWheels", "recalls": "FDA recalls", "smartphone": "Smartphone",
+       "stackoverflow": "Stack Overflow", "steam": "Steam", "tokyo": "Tokyo rents", "yrbs": "YRBS"}
+DATASETS = {**FIRST, **NEW}
+MULTICLASS = ["car", "jungle"]  # too many classes for 8 rows
 STANDALONE = ["TDM", "logreg", "rf", "lightgbm", "tabpfn"]
 PLANNED_MODELS = STANDALONE + [f"{b}+{m}" for b in BASES for m in PLANNED]
 INK, MUTED, GRID = "#191919", "#666666", "#e3e3e3"
@@ -77,6 +82,16 @@ def fmt_p(p: float) -> str:
     return "$<$0.001" if p < 0.001 else f"{p:.3f}"
 
 
+def load_all() -> pd.DataFrame:
+    """Results on all 24 datasets; refuses incomplete runs."""
+    results = pd.concat([load(RESULTS / "jev_combined.csv"), load(RESULTS / "jev_new.csv")], ignore_index=True)
+    seeds = results.groupby(["budget", "dataset"])["seed"].nunique()
+    expected = {(b, d) for b in BUDGETS for d in DATASETS if b > 8 or d not in MULTICLASS}
+    if set(seeds.index) != expected or (seeds != 3).any():
+        raise SystemExit("Incomplete results: some datasets, budgets or seeds are missing.")
+    return results
+
+
 # ---------------------------------------------------------------------- tables
 def metric_tables(R: pd.DataFrame) -> None:
     models = ["TDM", "TDM_calibrated", "logreg", "rf", "lightgbm", "tabpfn"]
@@ -111,7 +126,9 @@ def dataset_tables(R: pd.DataFrame) -> None:
     mean, std = cell.mean().unstack(), cell.std().unstack()
     for b in (8, 64):
         rows = []
-        for ds in mean.loc[b].index:
+        for ds in [d for d in DATASETS if (b, d) in mean.index]:
+            if ds == next(iter(NEW)):
+                rows.append("\\midrule")
             best = mean.loc[(b, ds), models].round(3).min()
             cells = []
             for m in models:
@@ -146,7 +163,7 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
     for family, methods in (("planned", PLANNED), ("calibrated", CALIBRATED)):
         frame = test_rows(T, methods)
         tests.append(frame.assign(family=family))
-        if family == "calibrated":
+        if family == "calibrated":  # only in results/wilcoxon_holm.csv and in the main table
             continue
         rows = []
         for base in ("tabpfn", "lightgbm"):
@@ -168,16 +185,16 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
               "Method & Rows & Wins & $\\Delta$ [\\%] & $p$ & $p_\\mathrm{Holm}$ & Wins & $\\Delta$ [\\%] & $p$ & $p_\\mathrm{Holm}$",
               rows)
     tests = pd.concat(tests, ignore_index=True)
-    planned, rows = tests[tests.family == "planned"], []
+    rows = []
     for base in ("tabpfn", "lightgbm"):
         if rows:
             rows.append("\\midrule")
-        for m in PLANNED:
+        for m in PLANNED + CALIBRATED:
             cells = []
             for ref in ("base", "TDM"):
                 for b in BUDGETS:
-                    r = planned[(planned.base == base) & (planned.method == m) & (planned.budget == b)
-                                & (planned.reference == ref)].iloc[0]
+                    r = tests[(tests.base == base) & (tests.method == m) & (tests.budget == b)
+                              & (tests.reference == ref)].iloc[0]
                     change = f"{r.change:+.0f}".replace("+0", "0").replace("-0", "0") if abs(r.change) < .5 else f"{r.change:+.0f}"
                     cells.append(f"$\\mathbf{{{change}}}$" if r.p_holm < 0.05 else f"${change}$")
             rows.append(f"{name(f'{base}+{m}')} & " + " & ".join(cells) + " \\\\")
@@ -189,12 +206,22 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
     return tests
 
 
+def print_subsets(T: pd.DataFrame) -> None:
+    """Robustness: significant improvements over the classifier alone on each half of the datasets."""
+    for names, label in ((FIRST, "first 12"), (NEW, "new 12"), (DATASETS, "all 24")):
+        part = T[T.index.get_level_values("dataset").isin(names)]
+        for family, methods in (("planned", PLANNED), ("calibrated", CALIBRATED)):
+            f = test_rows(part, methods).query("reference == 'base'")
+            better = (f.p_holm < .05) & (f.change < 0)
+            print(label, family, better.groupby(f.base).agg(["sum", "size"]).to_dict("index"))
+
+
 def critical_difference(k: int, n: int, alpha: float = 0.05) -> float:
     return float(studentized_range.ppf(1 - alpha, k, np.inf) / np.sqrt(2) * np.sqrt(k * (k + 1) / (6 * n)))
 
 
 def jev_scores(ds: str) -> tuple[np.ndarray, np.ndarray]:
-    f = np.load(next(PREDICTIONS.glob(f"{ds}_seed11_budget64.npz")))
+    f = np.load(next(PREDICTIONS.glob(f"jev_*/{ds}_seed11_budget64.npz")))
     return f["y_test"], f["tdm_test"]
 
 
@@ -209,6 +236,8 @@ def ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
 def jev_table() -> None:
     rows = []
     for ds, label in DATASETS.items():
+        if ds == next(iter(NEW)):
+            rows.append("\\midrule")
         y, p = jev_scores(ds)
         k = p.shape[1]
         loss = -np.mean(np.log(np.clip(p[np.arange(len(y)), y], 1e-15, 1)))
@@ -242,21 +271,30 @@ def calibrator_table(R: pd.DataFrame) -> None:
 
 def prior_table() -> None:
     c = pd.read_csv(RESULTS / "prior_control.csv")
-    mean = c.groupby(["budget", "dataset"]).mean(numeric_only=True)
+    c = c[c.base == "tabpfn"]
+    mean = c.groupby(["method", "budget", "dataset"]).mean(numeric_only=True).groupby(level=[0, 1]).mean()
     rows = []
-    for col, label in (("prior_alone", "Class frequencies alone (constant)"), ("tabpfn", "TabPFN-3.5"),
-                       ("tabpfn_avg_prior", "TabPFN averaged with the constant"),
-                       ("tabpfn_avg_jev", "TabPFN averaged with Jev")):
-        v = mean[col].groupby("budget").mean()
-        rows.append(f"{label} & " + " & ".join(f"{v[b]:.3f}" for b in BUDGETS) + " \\\\")
+    for method, col, label in (("equal_avg", "constant", "Class frequencies alone (constant)"),
+                               ("equal_avg", "alone", "TabPFN-3.5"),
+                               ("equal_avg", "prior", "TabPFN averaged with the constant"),
+                               ("equal_avg", "jev", "TabPFN averaged with Jev"),
+                               ("equal_avg_cal", "jev", "TabPFN averaged with Jev (cal.)")):
+        rows.append(f"{label} & " + " & ".join(f"{mean.loc[(method, b), col]:.3f}" for b in BUDGETS) + " \\\\")
     rows.append("\\midrule")
-    for a, b_, label in (("tabpfn_avg_prior", "tabpfn", "constant vs.\\ TabPFN"),
-                         ("tabpfn_avg_jev", "tabpfn_avg_prior", "Jev vs.\\ constant")):
+    t = pd.read_csv(RESULTS / "prior_control_tests.csv")
+    t = t[t.base == "tabpfn"].set_index(["test", "method", "budget"])
+    for test, method, label in (("jev vs prior", "equal_avg", "Equal averaging, raw Jev"),
+                                ("jev vs uncalibrated prior", "equal_avg_cal", "Equal averaging (cal.)"),
+                                ("jev vs uncalibrated prior", "weighted_avg_cal", "Weighted averaging (cal.)"),
+                                ("jev vs uncalibrated prior", "cascade_cal", "Cascade (cal.)")):
         cells = []
         for b in BUDGETS:
-            d = mean.loc[b, a] - mean.loc[b, b_]
-            cells.append(f"{int((d < 0).sum())}/{len(d)} ($p$ = {wilcoxon(d).pvalue:.3f})".replace("= 0.000", "$<$ 0.001"))
-        rows.append(f"Wins, {label} & " + " & ".join(cells) + " \\\\")
+            r = t.loc[(test, method, b)]
+            p = "$p<0.001$" if r.p_holm < .001 else f"$p={r.p_holm:.3f}$"
+            cell = f"${r.change:+.1f}$ ({p})"
+            cells.append(f"\\textbf{{{cell}}}".replace("$" + f"{r.change:+.1f}" + "$", f"$\\mathbf{{{r.change:+.1f}}}$")
+                         if r.p_holm < .05 else cell)
+        rows.append(f"{label} & " + " & ".join(cells) + " \\\\")
     write("prior_control.tex", "lcccc", "Method & 8 rows & 16 rows & 32 rows & 64 rows", rows)
 
 
@@ -271,8 +309,8 @@ def style(ax) -> None:
 
 
 def learning_curves(T: pd.DataFrame) -> None:
-    """Mean log loss on the ten binary datasets, which are available at every budget."""
-    binary = T.drop(index=["car", "jungle"], level="dataset").groupby(level="budget").mean()
+    """Mean log loss on the 22 binary datasets, which are available at every budget."""
+    binary = T.drop(index=MULTICLASS, level="dataset").groupby(level="budget").mean()
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True)
     for ax, base in zip(axes, ("tabpfn", "lightgbm")):
         lines = (("TDM", MUTED, "--", "o"), (base, BLUE, "-", "o"), (f"{base}+equal_avg", ORANGE, "-", "s"),
@@ -295,7 +333,7 @@ def learning_curves(T: pd.DataFrame) -> None:
 
 def rank_figure(T: pd.DataFrame) -> None:
     """Average ranks of the planned methods; shaded: within the Nemenyi CD of the best."""
-    fig, axes = plt.subplots(2, 2, figsize=(6.8, 6.4))
+    fig, axes = plt.subplots(2, 2, figsize=(6.8, 4.8))
     for ax, b in zip(axes.flat, BUDGETS):
         block = T.loc[b, PLANNED_MODELS]
         ranks = block.rank(axis=1).mean().sort_values(ascending=False)
@@ -304,7 +342,7 @@ def rank_figure(T: pd.DataFrame) -> None:
         colors = [ORANGE if "+" in m else BLUE for m in ranks.index]
         ax.hlines(range(len(ranks)), ranks.min(), ranks, color="#cfcfcf", lw=1)
         ax.scatter(ranks, range(len(ranks)), c=colors, s=34, edgecolor="white", linewidth=.8, zorder=3)
-        ax.set_yticks(range(len(ranks)), [name(m, short=True) for m in ranks.index], fontsize=7)
+        ax.set_yticks(range(len(ranks)), [name(m, short=True) for m in ranks.index], fontsize=6)
         ax.set_xlim(0.5, 13.5)
         ax.set_xticks(range(1, 14, 2))
         ax.set_title(f"{b} rows (N = {len(block)}, CD = {cd:.2f})", fontsize=8, color=INK, loc="left")
@@ -321,18 +359,19 @@ def rank_figure(T: pd.DataFrame) -> None:
 
 def change_heatmap(T: pd.DataFrame) -> None:
     cmap = LinearSegmentedColormap.from_list("div", [BLUE, "#f0f0f0", "#ec4647"])
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.9), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 4.3), sharey=True)
     for ax, m, title in zip(axes, ("equal_avg", "equal_avg_cal"), ("equal averaging", "equal averaging (cal.)")):
         change = (100 * (T[f"tabpfn+{m}"] / T["tabpfn"] - 1)).unstack(0).loc[list(DATASETS)]
         ax.imshow(np.ma.masked_invalid(change.values), cmap=cmap, norm=TwoSlopeNorm(0, -60, 60), aspect="auto")
         for (i, j), v in np.ndenumerate(change.values):
-            ax.text(j, i, "n/a" if np.isnan(v) else f"{v:+.0f}".replace("-0", "0").replace("+0", "0") if abs(v) < .5 else f"{v:+.0f}", ha="center", va="center", fontsize=7.5,
+            ax.text(j, i, "n/a" if np.isnan(v) else f"{v:+.0f}".replace("-0", "0").replace("+0", "0") if abs(v) < .5 else f"{v:+.0f}", ha="center", va="center", fontsize=6.5,
                     color=MUTED if np.isnan(v) else ("white" if abs(v) > 42 else INK))
         ax.set_xticks(range(4), BUDGETS)
-        ax.set_yticks(range(len(DATASETS)), DATASETS.values(), fontsize=8)
+        ax.set_yticks(range(len(DATASETS)), DATASETS.values(), fontsize=7)
         ax.set_xticks(np.arange(-.5, 4), minor=True)
-        ax.set_yticks(np.arange(-.5, 12), minor=True)
+        ax.set_yticks(np.arange(-.5, len(DATASETS)), minor=True)
         ax.grid(which="minor", color="white", lw=2)
+        ax.axhline(len(FIRST) - .5, color=INK, lw=1)
         ax.tick_params(which="both", length=0, colors=MUTED)
         ax.set_xlabel("labelled rows", color=MUTED)
         ax.set_title(title, fontsize=9, color=INK, loc="left")
@@ -372,13 +411,14 @@ def main() -> None:
     plt.rcParams.update({"font.size": 8, "font.family": "DejaVu Sans", "pdf.fonttype": 42})
     TABLES.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
-    R = load(RESULTS / "jev_combined.csv")
+    R = load_all()
     T = per_dataset(R, "log_loss")
     metric_tables(R)
     dataset_tables(R)
     tests = significance_tables(T)
     jev_table()
-    calibrator_table(R)
+    print_subsets(T)
+    calibrator_table(R[R.dataset.isin(FIRST)])  # the logistic calibrator was only run on these
     prior_table()
     learning_curves(T)
     rank_figure(T)
@@ -391,7 +431,7 @@ def main() -> None:
         block = T.loc[b, PLANNED_MODELS]
         r, cd = block.rank(axis=1).mean().sort_values(), critical_difference(13, len(block))
         print(b, "CD", round(cd, 2), r.round(2).to_dict(), "outside CD of best:", [m for m in r.index if r[m] > r.min() + cd])
-    binary = T.drop(index=["car", "jungle"], level="dataset").groupby(level="budget").mean()
+    binary = T.drop(index=MULTICLASS, level="dataset").groupby(level="budget").mean()
     print(binary[["TDM", "TDM_calibrated", "logreg", "rf", "lightgbm", "tabpfn", "tabpfn+equal_avg", "tabpfn+equal_avg_cal"]].round(3))
 
 

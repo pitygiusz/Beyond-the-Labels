@@ -4,9 +4,9 @@
     python reproduce.py
 
 Needs OPENROUTER_API_KEY and TABPFN_TOKEN in the environment or in experiments/.env.
-Downloads the twelve datasets, asks Jev about every row, trains and evaluates all methods,
+Downloads the 24 datasets, asks Jev about every row, trains and evaluates all methods,
 writes results/final_results.csv and prints the log loss table and the significance tests.
-Nothing is read from earlier runs. One run sends about 15,800 paid requests (about $0.31).
+Nothing is read from earlier runs. One run sends about 37,700 paid requests (about $0.75).
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import requests
 from analyze import method_label, per_dataset
 from btl import (DecisionTDM, ExperimentRunner, JevClient, TabularDataset, TDMError, export_tabpfn_token,
                  load_api_key)
-from preprocess import build, heart
+from preprocess import build, build_new, heart
 from report_assets import CALIBRATED, PLANNED, name, test_rows
 
 HERE = Path(__file__).resolve().parent
@@ -39,8 +39,8 @@ SOURCES = {  # diabetes, jungle, california and breast are downloaded by scikit-
     "heart": KAGGLE + "fedesoriano/heart-failure-prediction",
     "telco": KAGGLE + "blastchar/telco-customer-churn",
     "titanic": KAGGLE + "yasserh/titanic-dataset",
-}
-DATASETS = sorted([*build.BUILDERS, "heart"])
+}  # the twelve newer datasets are downloaded by preprocess/build_new.py
+DATASETS = sorted([*build.BUILDERS, "heart", *build_new.BUILDERS])
 
 
 def prepare_data(root: Path) -> None:
@@ -52,10 +52,11 @@ def prepare_data(root: Path) -> None:
         zipfile.ZipFile(io.BytesIO(response.content)).extractall(folder)
         for inner in folder.glob("*.zip"):  # Bank is a zip inside a zip
             zipfile.ZipFile(inner).extractall(folder)
-    build.RAW, build.OUT = root / "raw", root / "processed"
+    for module in (build, build_new.build):  # build_new imports build under its own name
+        module.RAW, module.OUT = root / "raw", root / "processed"
     heart.RAW, heart.OUT = root / "raw" / "heart" / "heart.csv", root / "processed" / "heart"
     heart.main()
-    for builder in build.BUILDERS.values():
+    for builder in [*build.BUILDERS.values(), *build_new.BUILDERS.values()]:
         builder()
 
 

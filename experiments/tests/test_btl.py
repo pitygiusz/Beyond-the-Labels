@@ -136,6 +136,18 @@ def test_pipeline_binary_and_multiclass(tmp_path=None):
     assert len(files) == 3 * (4 + 3)
     with np.load(files[0]) as arrays:
         assert {"oof_lightgbm", "test_lightgbm", "test_rf", "tdm_budget", "fold_of_row"} <= set(arrays.files)
+    tuned = results.method.str.startswith(("weighted_avg", "cascade"))
+    assert (results.loc[tuned, "tune_s"] > 0).all()
+    assert (results.loc[results.method.isin(["equal_avg", "tdm_feature", "standalone"]), "tune_s"] == 0).all()
+    assert "tune_s" in pd.read_csv(out).columns
+    old = tmp_path / "old_format.csv"
+    pd.read_csv(out).drop(columns="tune_s").head(0).to_csv(old, index=False)
+    try:
+        ExperimentRunner(SMALL, tdm=tdm, results_path=old).run([binary])
+        raise AssertionError("a results file with other columns must be refused")
+    except ValueError:
+        pass
+    old.unlink()
     rerun = ExperimentRunner(SMALL, tdm=tdm, results_path=out).run([binary, multi])
     assert rerun.empty and len(pd.read_csv(out)) == len(results)
     out.unlink()

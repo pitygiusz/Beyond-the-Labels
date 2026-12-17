@@ -1,0 +1,19 @@
+2026-12-17 08:43:57,248 INFO root: jev (google/gemini-decision-2) answered the availability check.
+2026-12-17 08:44:09,068 INFO btl.tdm: TDM heart/test: 276 rows (0 cached) in 11.8 s.
+2026-12-17 08:44:16,159 INFO btl.tdm: TDM heart/train: 128 rows (0 cached) in 7.1 s.
+2026-12-17 08:44:57,576 INFO btl.pipeline: heart seed 11 budget 8: 18 results in 41.4 s.
+2026-12-17 08:45:36,731 INFO btl.pipeline: heart seed 11 budget 16: 18 results in 39.2 s.
+2026-12-17 08:46:18,170 INFO btl.pipeline: heart seed 11 budget 32: 18 results in 41.4 s.
+2026-12-17 08:47:01,761 INFO btl.pipeline: heart seed 11 budget 64: 18 results in 43.6 s.
+2026-12-17 08:47:07,424 INFO btl.tdm: TDM heart/train: 128 rows (21 cached) in 5.7 s.
+2026-12-17 08:47:44,633 INFO btl.pipeline: heart seed 22 budget 8: 18 results in 37.2 s.
+2026-12-17 08:48:21,349 INFO btl.pipeline: heart seed 22 budget 16: 18 results in 36.7 s.
+2026-12-17 08:48:59,282 INFO btl.pipeline: heart seed 22 budget 32: 18 results in 37.9 s.
+2026-12-17 08:49:41,568 INFO btl.pipeline: heart seed 22 budget 64: 18 results in 42.3 s.
+2026-12-17 08:49:45,539 INFO btl.tdm: TDM heart/train: 128 rows (50 cached) in 4.0 s.
+2026-12-17 08:50:22,363 INFO btl.pipeline: heart seed 33 budget 8: 18 results in 36.8 s.
+2026-12-17 08:51:01,103 INFO btl.pipeline: heart seed 33 budget 16: 18 results in 38.7 s.
+2026-12-17 08:51:40,961 INFO btl.pipeline: heart seed 33 budget 32: 18 results in 39.9 s.
+2026-12-17 08:52:23,402 INFO btl.pipeline: heart seed 33 budget 64: 18 results in 42.4 s.
+2026-12-17 08:52:23,405 INFO root: TDM API calls: 590, reported cost: 0.011987 credits.
+2026-12-17 08:52:23,405 INFO root: Results in results/pilot_heart_gemini.csv

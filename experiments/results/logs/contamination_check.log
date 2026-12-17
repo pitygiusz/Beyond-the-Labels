@@ -1,0 +1,17 @@
+2026-12-14 12:05:46,677 INFO btl.tdm: TDM adult/test: 2000 rows (2000 cached) in 0.4 s.
+2026-12-14 12:07:15,404 INFO btl.tdm: TDM adult/jitter: 2000 rows (0 cached) in 88.7 s.
+2026-12-14 12:08:45,691 INFO btl.tdm: TDM adult/shuffle: 2000 rows (0 cached) in 90.2 s.
+2026-12-14 12:08:46,888 INFO btl.tdm: TDM bank/test: 2000 rows (2000 cached) in 0.6 s.
+2026-12-14 12:10:15,902 INFO btl.tdm: TDM bank/jitter: 2000 rows (0 cached) in 89.0 s.
+2026-12-14 12:11:46,242 INFO btl.tdm: TDM bank/shuffle: 2000 rows (0 cached) in 90.3 s.
+2026-12-14 12:11:46,804 INFO btl.tdm: TDM titanic/test: 268 rows (268 cached) in 0.1 s.
+2026-12-14 12:11:59,102 INFO btl.tdm: TDM titanic/jitter: 268 rows (0 cached) in 12.3 s.
+2026-12-14 12:12:11,090 INFO btl.tdm: TDM titanic/shuffle: 268 rows (0 cached) in 12.0 s.
+2026-12-14 12:12:11,283 INFO root: TDM API calls: 8536, reported cost: 0.173331 credits.
+dataset variant    n  log_loss_orig  log_loss_new  delta_log_loss  delta_ci_low  delta_ci_high  bal_acc_orig  bal_acc_new  flip_rate  mean_abs_dp  auc_orig  auc_new
+  adult  jitter 2000          0.430         0.429          -0.001        -0.004          0.003         0.694        0.698      0.008        0.016     0.834    0.834
+  adult shuffle 2000          0.430         0.450           0.020        -0.013          0.067         0.694        0.713      0.028        0.036     0.834    0.836
+   bank  jitter 2000          0.304         0.302          -0.001        -0.005          0.002         0.572        0.568      0.006        0.015     0.767    0.775
+   bank shuffle 2000          0.304         0.324           0.020         0.012          0.028         0.572        0.532      0.018        0.044     0.767    0.725
+titanic  jitter  268          0.598         0.600           0.002        -0.009          0.013         0.702        0.708      0.019        0.020     0.775    0.772
+titanic shuffle  268          0.598         0.591          -0.007        -0.026          0.010         0.702        0.724      0.037        0.043     0.775    0.765

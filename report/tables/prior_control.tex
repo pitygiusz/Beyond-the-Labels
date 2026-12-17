@@ -3,12 +3,15 @@
 \toprule
 Method & 8 rows & 16 rows & 32 rows & 64 rows \\
 \midrule
-Class frequencies alone (constant) & 0.600 & 0.648 & 0.648 & 0.648 \\
-TabPFN-3.5 & 0.653 & 0.622 & 0.509 & 0.453 \\
-TabPFN averaged with the constant & 0.579 & 0.595 & 0.550 & 0.515 \\
-TabPFN averaged with Jev & 0.564 & 0.575 & 0.529 & 0.500 \\
+Class frequencies alone (constant) & 0.582 & 0.608 & 0.608 & 0.608 \\
+TabPFN-3.5 & 0.654 & 0.578 & 0.498 & 0.460 \\
+TabPFN averaged with the constant & 0.581 & 0.567 & 0.529 & 0.505 \\
+TabPFN averaged with Jev & 0.569 & 0.551 & 0.513 & 0.495 \\
+TabPFN averaged with Jev (cal.) & 0.586 & 0.529 & 0.481 & 0.456 \\
 \midrule
-Wins, constant vs.\ TabPFN & 8/10 ($p$ = 0.084) & 5/12 ($p$ = 0.970) & 2/12 ($p$ = 0.005) & 0/12 ($p$ $<$ 0.001) \\
-Wins, Jev vs.\ constant & 8/10 ($p$ = 0.275) & 8/12 ($p$ = 0.339) & 8/12 ($p$ = 0.339) & 8/12 ($p$ = 0.424) \\
+Equal averaging, raw Jev & $-5.1$ ($p=0.644$) & $-4.8$ ($p=0.962$) & $-5.4$ ($p=1.000$) & $-3.9$ ($p=1.000$) \\
+Equal averaging (cal.) & $+1.8$ ($p=1.000$) & \textbf{$\mathbf{-4.7}$ ($p=0.011$)} & \textbf{$\mathbf{-7.5}$ ($p<0.001$)} & \textbf{$\mathbf{-8.2}$ ($p<0.001$)} \\
+Weighted averaging (cal.) & $-2.4$ ($p=0.115$) & \textbf{$\mathbf{-2.6}$ ($p=0.016$)} & \textbf{$\mathbf{-5.1}$ ($p<0.001$)} & \textbf{$\mathbf{-1.1}$ ($p=0.019$)} \\
+Cascade (cal.) & $-2.8$ ($p=0.062$) & \textbf{$\mathbf{-3.8}$ ($p=0.002$)} & \textbf{$\mathbf{-3.9}$ ($p<0.001$)} & \textbf{$\mathbf{-1.8}$ ($p=0.004$)} \\
 \bottomrule
 \end{tabular}

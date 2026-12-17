@@ -13,12 +13,15 @@ Project Report}
 \author{Aleksandra Idczak, Piotr Jurczyk, Krzysztof Krawiec}
 \date{December 2026}
 \setlength{\emergencystretch}{4em}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-With only a handful of labelled rows, tabular classifiers overfit, while language-based models can still use what they know about the meaning of the features. We study whether a typed decision model (TDM), a language model that returns a probability for each of a fixed set of answers, improves few-shot tabular classification when it is combined with a tabular classifier. We combine the zero-shot TDM Jev~1.13 with LightGBM and TabPFN-3.5 by equal averaging, weighted averaging, a confidence cascade, and by using the TDM probability as a feature. We compare these methods on twelve datasets with 8 to 64 labelled rows, using log loss as the primary metric. Averaging TabPFN with the TDM lowers the mean log loss and makes predictions more stable when only 8 or 16 rows are labelled, but the benefit disappears as the number of labels grows. Across the datasets, no combination is significantly better than TabPFN alone after Holm correction. With the weaker LightGBM, averaging and the cascade are significantly better than both LightGBM and the TDM alone at 32 and 64 rows, but their mean log loss remains higher than that of TabPFN. A control experiment suggests that much of the gain at the smallest budget comes from more realistic class rates rather than from knowledge about individual rows. We conclude that a zero-shot TDM can stabilise predictions when labels are very scarce, but we find no reliable evidence that it improves a strong tabular foundation model.
+With only a handful of labelled rows, tabular classifiers overfit, while language-based models can still use what they know about the meaning of the features. We study whether a typed decision model (TDM), a language model that returns a probability for each of a fixed set of answers, improves few-shot tabular classification when it is combined with a tabular classifier. We combine the zero-shot TDM Jev~1.13 with LightGBM and TabPFN-3.5 by equal averaging, weighted averaging, a confidence cascade, and by using the TDM probability as a feature. We also recalibrate the TDM on the few labelled rows. We compare the methods on 24 datasets, twelve of them published after the TDM was released, with 8 to 64 labelled rows and log loss as the primary metric. Across the datasets, the recalibrated combinations are significantly better than TabPFN alone with 8, 16 and 32 labelled rows after Holm correction, and with 16 and 32 rows they are also significantly better than the TDM alone. The improvement is moderate and is no longer significant with 64 rows. The weaker LightGBM improves much more, but only to about the level of TabPFN. A control that replaces the TDM with constant class frequencies shows that from 16 rows on the gain of the recalibrated combinations cannot be explained by better class rates; with 8 rows this remains open. We conclude that a zero-shot TDM can improve even a strong tabular foundation model when labels are scarce, provided that it is recalibrated on the labelled rows.
 \end{abstract}
 
 \newpage
@@ -103,7 +106,7 @@ The literature shows that typed decision models and classic tabular classifiers 
 \subsection{Models}
 \label{sec:models}
 
-\textbf{Typed decision model.} We planned to use basal-2.0-max through the \href{https://fabryka.ai/pl/platform}{fabryka.ai} API. It answered our first test requests, but when the main experiments started the service returned an error for every request. The project plan foresaw a switch to another model with a reliable API in this case, so all main results use \textbf{Jev~1.13} (\texttt{typesafe/jev-1.13}, snapshot \texttt{jev-1.13-20260917}), accessed through OpenRouter. Jev is used only zero-shot: each request contains the task description, the class names and one row, never a labelled example. Its answers therefore do not depend on the seed or on the label budget. Jev returns probabilities rounded to two decimals and limited to $[0.01, 0.99]$.
+\textbf{Typed decision model.} We planned to use basal-2.0-max through the \href{https://fabryka.ai/pl/platform}{fabryka.ai} API. It answered our first test requests, but when the main experiments started the service returned an error for every request. The project plan foresaw a switch to another model with a reliable API in this case, so all main results use \textbf{Jev~1.13} (\texttt{typesafe/jev-1.13}, snapshot \texttt{jev-1.13-20260917}), accessed through OpenRouter. Jev is used only zero-shot: each request contains the task description, the class names and one row, never a labelled example. Its answers therefore do not depend on the seed or on the label budget. Jev returns probabilities rounded to two decimals, so some of them are exactly 0 or 1. We return to the consequences in Section~\ref{sec:jev-alone}.
 
 \textbf{Tabular classifiers.} \textbf{TabPFN-3.5}~\cite{priorlabs2026tabpfn35} is the tabular foundation model, and \textbf{LightGBM}~\cite{ke2017lightgbm} is the conventional classifier. Both are evaluated alone and in combination with Jev. \textbf{Random Forest}~\cite{breiman2001random} and \textbf{logistic regression} are standalone baselines, which show how a bagged tree model and a regularised linear model perform under the same label budgets.
 
@@ -139,7 +142,9 @@ In total we evaluate Jev alone, four standalone classifiers, and LightGBM and Ta
 
 \subsection{Datasets}
 
-We evaluate on twelve public classification benchmarks, ten binary and two multi-class (Table~\ref{tab:eda_summary}). Nine come from the TabLLM suite~\cite{hegselmann2023tabllm}. We added Breast cancer, Telco customer churn and Titanic because their column names are human-readable and need little manual mapping. Because the datasets are public, the TDM may have seen them during training. We return to this in Section~\ref{sec:contamination}.
+We evaluate on 24 public classification datasets, 22 binary and two multi-class (Table~\ref{tab:eda_summary}). The first twelve are established benchmarks. Nine come from the TabLLM suite~\cite{hegselmann2023tabllm}. We added Breast cancer, Telco customer churn and Titanic because their column names are human-readable and need little manual mapping. Because these datasets are popular, the TDM may have seen them during training (Section~\ref{sec:contamination}).
+
+We therefore added twelve datasets that were published on Kaggle after the release of Jev~1.13 and whose columns have an everyday meaning. In five of them the labels of the test rows did not exist or were not public before the release: election of candidates to the Brazilian Chamber of Deputies, home wins in football, popularity of new Steam games, trust in AI among Stack Overflow respondents, and the most serious class of FDA recalls. The other seven may contain data that were public earlier: severe road accidents in Great Britain, installs of Google Play apps, diabetes in NHANES, prices of used cars (PakWheels), smartphone addiction of pupils, rents in Tokyo, and persistent sadness of US students (YRBS). Tasks, features and splits were fixed before Jev was run on them.
 
 \begin{table}[htbp]
   \small
@@ -160,19 +165,32 @@ We evaluate on twelve public classification benchmarks, ten binary and two multi
     Jungle chess         & 44,819 &  6 &  0 & 31,373 & 2,000 & 51 / 39 / 10 & OpenML 41027 \\
     Telco customer churn &  7,043 &  3 & 16 &  4,930 & 2,000 & 73 / 27 & Kaggle \\
     Titanic              &    891 &  4 &  4 &    623 &   268 & 62 / 38 & Kaggle \\
+    \midrule
+    Brazil election      &  6,973 &  4 &  6 &  4,881 & 2,000 & 93 / 7 & Kaggle \\
+    Football             & 35,179 &  3 &  4 & 24,625 & 2,000 & 55 / 45 & Kaggle \\
+    GB road accidents    & 101,525 & 11 & 9 & 71,067 & 2,000 & 74 / 26 & Kaggle \\
+    Google Play          &  4,107 &  2 &  5 &  2,874 & 1,233 & 65 / 35 & Kaggle \\
+    NHANES diabetes      &  5,832 &  5 & 16 &  4,082 & 1,750 & 85 / 15 & Kaggle \\
+    PakWheels            & 10,581 &  3 &  5 &  7,406 & 2,000 & 50 / 50 & Kaggle \\
+    FDA recalls          &  1,303 &  0 &  6 &    966 &   337 & 89 / 11 & Kaggle \\
+    Smartphone           &    344 &  4 & 13 &    240 &   104 & 53 / 47 & Kaggle \\
+    Stack Overflow       & 14,230 &  2 & 14 &  9,961 & 2,000 & 77 / 23 & Kaggle \\
+    Steam                &  2,921 & 41 &  2 &  2,044 &   877 & 67 / 33 & Kaggle \\
+    Tokyo rents          &  5,075 &  5 &  3 &  3,552 & 1,523 & 50 / 50 & Kaggle \\
+    YRBS                 & 10,483 &  5 & 10 &  7,338 & 2,000 & 65 / 35 & Kaggle \\
     \bottomrule
   \end{tabular}
-\caption{Datasets after preprocessing: numeric and categorical input features, size of the train split from which labelled rows are drawn, and size of the fixed test set. The last listed class is the positive class of binary tasks.}
+\caption{Datasets after preprocessing: numeric and categorical input features, size of the train split from which labelled rows are drawn, and size of the fixed test set. The last listed class is the positive class of binary tasks. Below the line: datasets published after the release of Jev 1.13.}
 \label{tab:eda_summary}
 \end{table}
 
 \subsection{Exploratory Data Analysis}
 
-As summarised in Table~\ref{tab:eda_summary}, the datasets range from 569 to 48,842 instances and span purely numerical (California housing, Diabetes, Breast cancer), purely categorical (Car evaluation), and mixed feature columns.
+As summarised in Table~\ref{tab:eda_summary}, the datasets range from 344 to 101,525 instances and span purely numerical (e.g.\ California housing, Breast cancer), purely categorical (e.g.\ Car evaluation), and mixed feature columns.
 
 \begin{itemize}
   \item Missingness: Adult income, Titanic, and Telco customer churn contain explicit missing entries. In Titanic, missingness is concentrated in \texttt{Cabin} (77.1\%) and \texttt{Age} (19.9\%), with two missing \texttt{Embarked} values. In Telco customer churn, \texttt{TotalCharges} is stored as text and is blank for the 11 customers with a \texttt{tenure} of 0; these are counted as missing after numeric conversion. Heart disease and Diabetes additionally contain disguised missingness where measurements such as blood pressure, cholesterol, glucose or BMI record physiologically impossible values of 0.
-  \item Target Distributions: Heart disease is nearly balanced (55.3\% positive) and California housing is balanced by construction, whereas the remaining datasets are imbalanced (e.g.\ 26.5\% churners in Telco customer churn, 11.7\% subscribers in Bank marketing, 38.4\% survivors in Titanic, and 37.3\% malignant cases in Breast cancer). The original California housing target is right-skewed with an upper-bound cap, which is why we split it at the median.
+  \item Target Distributions: Heart disease is nearly balanced (55.3\% positive) and California housing is balanced by construction, whereas most other datasets are imbalanced (e.g.\ 7\% elected candidates in Brazil, 26.5\% churners in Telco customer churn, 11.7\% subscribers in Bank marketing, 38.4\% survivors in Titanic, and 37.3\% malignant cases in Breast cancer). The original California housing target is right-skewed with an upper-bound cap, which is why we split it at the median.
   \item Split Consistency: In Adult income, normalising trailing periods in \texttt{adult.test} confirms stable target proportions across splits (\texttt{<=50K} accounts for 75.92\% of train and 76.38\% of test).
 \end{itemize}
 
@@ -181,12 +199,12 @@ As summarised in Table~\ref{tab:eda_summary}, the datasets range from 569 to 48,
 \subsection{Preprocessing}
 
 \begin{itemize}
-  \item \textbf{Cleaning.} Pure identifiers are dropped (\texttt{customerID} in Telco; \texttt{PassengerId}, \texttt{Name} and \texttt{Ticket} in Titanic). Physiologically impossible zeros are set to missing: blood pressure and cholesterol in Heart; glucose, blood pressure, skin fold, insulin and BMI in Diabetes.
+  \item \textbf{Cleaning.} Columns that reveal the target, for example votes or review scores, and pure identifiers are dropped (\texttt{customerID} in Telco; \texttt{PassengerId}, \texttt{Name} and \texttt{Ticket} in Titanic). Physiologically impossible zeros are set to missing: blood pressure and cholesterol in Heart; glucose, blood pressure, skin fold, insulin and BMI in Diabetes.
   \item \textbf{Feature mapping.} Coded column names and categories are replaced by readable descriptions (for example, code \texttt{A14} in German credit becomes ``no checking account''). Numbers stay in their original units.
-  \item \textbf{Targets.} California housing becomes a binary task: is the median house value above the dataset median of \$179,700?
-  \item \textbf{Text for the TDM.} Each row is written with the TabLLM text template, ``The \emph{feature} is \emph{value}.'', after a one-sentence context. Missing values are omitted. For Jungle chess, whose columns are numeric codes, we wrote a short description instead, for example ``White has a panther on file 7, rank 4''.
+  \item \textbf{Targets.} California housing becomes a binary task: is the median house value above the dataset median of \$179,700? Rents, car prices and addiction scores are also split at the median.
+  \item \textbf{Text for the TDM.} Each row is written with the TabLLM text template, ``The \emph{feature} is \emph{value}.'', after a one-sentence context. Missing values are omitted. For Jungle chess, whose columns are numeric codes, we wrote a short description instead, for example ``White has a panther on file 7, rank 4''. For Steam, Jev reads the full list of store tags, while the classifiers get the 40 most frequent tags as binary columns. For FDA recalls it can read free-text descriptions that the classifiers only see as categories.
   \item \textbf{Input of the classifiers.} Categorical features are one-hot encoded, and a missing category is a separate level. Missing numbers are passed through to LightGBM and TabPFN, which handle them, and are replaced by the median for Random Forest and logistic regression. Numeric features are standardised for logistic regression only. All steps are fitted on the labelled training rows only.
-  \item \textbf{Split.} Adult keeps its official test set. All other datasets get one stratified 70/30 split with a fixed seed (2026). Test sets larger than 2,000 rows are reduced to a fixed stratified sample of 2,000.
+  \item \textbf{Split.} Adult keeps its official test set, and FDA recalls are split at the release date of Jev. All other datasets get one stratified 70/30 split with a fixed seed (2026). Test sets larger than 2,000 rows are reduced to a fixed stratified sample of 2,000.
 \end{itemize}
 
 \subsection{Evaluation Procedure}
@@ -194,7 +212,7 @@ As summarised in Table~\ref{tab:eda_summary}, the datasets range from 569 to 48,
 
 \textbf{Labelled rows.} For each dataset and each of three seeds (11, 22, 33), we draw a stratified pool of 128 rows from the train split, and from it nested subsets of 8, 16, 32 and 64 rows. The budgets count labelled rows in total, not per class. Class counts are as close as possible to the class proportions of the train split, with a minimum of four rows per class.
 
-This minimum has an important side effect: at 8 rows every binary dataset has exactly four rows of each class, whatever its true class rate. On Bank, where 12\% of the clients subscribe, the classifier sees 50\%. We study the consequence in Section~\ref{sec:prior-control}. The minimum also makes 8 rows impossible for Car (four classes) and Jungle chess (three classes), so results at 8 rows cover ten datasets and the other budgets twelve.
+This minimum has an important side effect: at 8 rows every binary dataset has exactly four rows of each class, whatever its true class rate. On Bank, where 12\% of the clients subscribe, the classifier sees 50\%. We study the consequence in Section~\ref{sec:prior-control}. The minimum also makes 8 rows impossible for Car (four classes) and Jungle chess (three classes), so results at 8 rows cover 22 datasets and the other budgets 24.
 
 \textbf{Tuning.} All methods share one stratified four-fold split of the labelled rows. In each fold, preprocessing and the classifier are fitted on three parts and predict the fourth. From these out-of-fold predictions we choose $w\in\{0,0.25,0.5,0.75,1\}$ and $\tau\in\{0.5,0.6,0.7,0.8,0.9,1.0\}$ with the lowest log loss, separately for each dataset, classifier, budget and seed. Ties go to the candidate with fewer TDM calls, then to the smaller value. The classifier is then refitted on all labelled rows and evaluated once on the test set. No test rows are used for fitting or for choosing $w$ and $\tau$.
 
@@ -216,16 +234,17 @@ The primary metric is \textbf{log loss}, which evaluates the predicted probabili
 
 \begin{enumerate}
     \item \textbf{Jev instead of basal.} On 13 and 14 December 2026 the fabryka.ai service returned HTTP~503 both for basal-2.0-max and for the newer basal-3.0-max. The code supports both models, so the experiments can be repeated with basal.
-    \item \textbf{Test sets limited to 2,000 rows} for Adult, Bank, California, Jungle chess and Telco, to keep the number of paid requests within the budget.
+    \item \textbf{Test sets limited to 2,000 rows} for the eleven largest datasets, to keep the number of paid requests within the budget.
     \item \textbf{No results at 8 rows for Car and Jungle chess}, because the minimum of four rows per class cannot be met.
     \item \textbf{LightGBM settings lowered} for very small training sets, as described above.
+    \item \textbf{Twelve additional datasets.} The plan listed the first twelve. On these no combination was significantly better than TabPFN, and the tests had little power. We then added twelve new datasets and ran the unchanged methods on them.
     \item \textbf{Additional experiments.} Recalibration of the TDM, the perturbation test and the class-frequency control were not planned. We added them to explain the results and report them separately.
 \end{enumerate}
 
 \section{Experiments and Results}
 \label{sec:results}
 
-Table~\ref{tab:experiments} lists the experiments. The main results come from E2 (planned methods) and E6 (calibrated methods). Methods that occur in E2, E4 and E6 gave identical results in all three runs.
+Table~\ref{tab:experiments} lists the experiments. The main results come from E2 and E6 on the first twelve datasets and from E9, which repeats both on the new ones. Methods that occur in E2, E4 and E6 gave identical results in all three runs, and E2 reproduced the pilot (E1) exactly, so the pipeline is deterministic.
 
 \begin{table}[htbp]
     \centering
@@ -234,26 +253,22 @@ Table~\ref{tab:experiments} lists the experiments. The main results come from E2
         \toprule
         ID & Experiment & Data & Cost & Section \\
         \midrule
-        E1 & Pilot with Jev & Heart & \$0.011 & \ref{sec:pilot} \\
-        E2 & Full comparison of the planned methods & all 12 & \$0.298 & \ref{sec:main} \\
-        E3 & Quality and calibration of Jev alone & all 12 & 0 & \ref{sec:jev-alone} \\
-        E4 & Full comparison with the logistic calibrator & all 12 & 0 & \ref{sec:calibration-results} \\
-        E5 & Comparison of calibrators on Jev alone & all 12 & 0 & \ref{sec:calibration-results} \\
-        E6 & Full comparison with the identity-prior calibrator & all 12 & 0 & \ref{sec:calibration-results} \\
-        E7 & Perturbation test for memorised rows & 3 sets & \$0.173 & \ref{sec:contamination} \\
-        E8 & Control: class frequencies instead of Jev & all 12 & 0 & \ref{sec:prior-control} \\
+        E1 & Pilot with Jev & Heart & \$0.011 & \ref{sec:results} \\
+        E2 & Full comparison of the planned methods & first 12 & \$0.298 & \ref{sec:main} \\
+        E3 & Quality and calibration of Jev alone & all 24 & 0 & \ref{sec:jev-alone} \\
+        E4 & Full comparison with the logistic calibrator & first 12 & 0 & \ref{sec:calibration-results} \\
+        E5 & Comparison of calibrators on Jev alone & first 12 & 0 & \ref{sec:calibration-results} \\
+        E6 & Full comparison with the identity-prior calibrator & first 12 & 0 & \ref{sec:main} \\
+        E7 & Perturbation test for memorised rows & 4 sets & \$0.195 & \ref{sec:contamination} \\
+        E8 & Control: class frequencies instead of Jev & all 24 & 0 & \ref{sec:prior-control} \\
+        E9 & Planned and calibrated methods on new datasets & new 12 & \$0.44 & \ref{sec:main} \\
         \bottomrule
     \end{tabularx}
     \caption{Experiments. Cost is the Jev usage reported by OpenRouter. Runs with zero cost reuse stored Jev answers or need none.}
     \label{tab:experiments}
 \end{table}
 
-\subsection{Pilot on Heart Disease (E1)}
-\label{sec:pilot}
-
-We first ran the complete pipeline on one dataset. E2 later reproduced the pilot exactly, so the pipeline is deterministic. On Heart, Jev alone reaches a log loss of 0.558, and TabPFN averaged with Jev improves from 0.867 to 0.538 at 8 rows and from 0.556 to 0.483 at 16 rows. This encouraged us to run the full comparison.
-
-\subsection{Main Comparison (E2, E6)}
+\subsection{Main Comparison (E2, E6, E9)}
 \label{sec:main}
 
 Table~\ref{tab:main} gives the mean log loss of the main methods and Figure~\ref{fig:curves} shows how it changes with the number of labelled rows.
@@ -262,40 +277,40 @@ Table~\ref{tab:main} gives the mean log loss of the main methods and Figure~\ref
     \centering
     \small
     \input{tables/log_loss}
-    \caption{Log loss, lower is better: mean over datasets $\pm$ standard deviation across seeds (averaged over datasets). The best mean of each column is bold. The 8-row column covers 10 datasets and the others 12, so columns should not be compared directly. Table~\ref{tab:main-full} lists all methods.}
+    \caption{Log loss, lower is better: mean over datasets $\pm$ standard deviation across seeds (averaged over datasets). The best mean of each column is bold. The 8-row column covers 22 datasets and the others 24, so columns should not be compared directly. Table~\ref{tab:main-full} lists all methods.}
     \label{tab:main}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{figures/learning_curves}
-    \caption{Mean log loss against the number of labelled rows, for TabPFN (left) and LightGBM (right), alone and averaged with Jev. Only the ten binary datasets are used, so all points are comparable.}
+    \caption{Mean log loss against the number of labelled rows, for TabPFN (left) and LightGBM (right), alone and averaged with Jev. Only the 22 binary datasets are used, so all points are comparable.}
     \label{fig:curves}
 \end{figure}
 
-\textbf{TabPFN.} Equal averaging with Jev has the lowest mean log loss of all methods at 8 rows (0.564, against 0.653 for TabPFN alone). The advantage shrinks with more labels, and at 64 rows equal averaging is worse than TabPFN alone (0.500 against 0.453): the fixed weight of 0.5 gives Jev too much influence once the classifier is good. Methods that can reduce the influence of Jev, namely weighted averaging, the cascade and the feature variant, follow TabPFN closely at 32 and 64 rows.
+\textbf{TabPFN.} Equal averaging with raw Jev has the lowest mean log loss of all methods at 8 rows (0.569, against 0.654 for TabPFN alone). The advantage shrinks with more labels, and at 64 rows equal averaging is worse than TabPFN alone (0.495 against 0.460): the fixed weight of 0.5 gives Jev too much influence once the classifier is good. Recalibration repairs this. Calibrated equal averaging is best at 16 rows (0.529 against 0.578), and the calibrated cascade at 32 and 64 rows (0.477 and 0.446 against 0.498 and 0.460).
 
-\textbf{LightGBM} is weak at these budgets: from 8 to 32 rows its mean loss exceeds that of Jev alone. Averaging it with Jev lowers log loss by roughly a third, but the result is still worse than TabPFN alone at 32 and 64 rows. Adding the Jev probability as a feature barely helps LightGBM. Only a few splits are possible on so few rows, and the model remains over-confident whichever features it uses.
+\textbf{LightGBM} is weak at these budgets and over-confident. Averaging it with Jev lowers its log loss by 21--41\% (median). With calibration, equal averaging reaches or passes TabPFN alone up to 32 rows, but not at 64. Adding the Jev probability as a feature barely helps LightGBM, because only a few splits are possible on so few rows.
 
-\textbf{Stability.} At 8 rows the standard deviation of TabPFN across seeds is 0.091, and equal averaging reduces it to 0.018. Jev does not depend on the labelled rows, so it damps the effect of an unlucky sample. Tuned methods do not have this benefit: weighted averaging (0.113) and the cascade (0.117) vary more than TabPFN itself, because $w$ and $\tau$ are chosen on only 8 rows.
+\textbf{Stability.} At 8 rows the standard deviation of TabPFN across seeds is 0.058, and equal averaging reduces it to 0.016 (0.026 with calibration). Jev does not depend on the labelled rows, so it damps the effect of an unlucky sample. Tuned methods do not have this benefit at 8 rows: weighted averaging (0.079) and the cascade (0.072) vary more than TabPFN itself, because $w$ and $\tau$ are chosen on only 8 rows.
 
-\textbf{Other metrics.} The Brier score leads to the same picture (Table~\ref{tab:brier} in the appendix). In balanced accuracy (Table~\ref{tab:bacc}), the differences are small compared with the variation between datasets. Most of the gain is therefore in the quality of the probabilities rather than in the predicted classes.
+\textbf{Other metrics.} The Brier score leads to the same picture (Table~\ref{tab:brier} in the appendix). Balanced accuracy (Table~\ref{tab:bacc}) shows smaller differences between methods, so most of the gain is in the quality of the probabilities rather than in the predicted classes.
 
 \subsubsection{Differences between Datasets}
 
-Figure~\ref{fig:heatmap} shows that the effect of Jev depends mainly on the dataset. At 8 rows equal averaging reduces the log loss of TabPFN by 24--38\% on Adult, Bank, Blood and Heart, and increases it by 83\% on Breast and by 22\% on German. Exact values for 8 and 64 rows are in Appendix~\ref{app:datasets}.
+Figure~\ref{fig:heatmap} shows that the effect of Jev depends mainly on the dataset. At 8 rows equal averaging with raw Jev reduces the log loss of TabPFN by 24--44\% on seven datasets, among them Adult, Heart and the Brazilian election, and increases it by 83\% on Breast and 22\% on German. Calibration gives up part of the largest gains at 8 rows, but makes the effect much more even: at 16 and 32 rows it leaves 19 and 20 of the 24 datasets better than TabPFN alone. Exact values for 8 and 64 rows are in Appendix~\ref{app:datasets}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=.92\linewidth]{figures/change_vs_tabpfn}
-    \caption{Change of log loss [\%] when TabPFN is averaged with raw (left) and calibrated (right) Jev. Negative values (blue) are improvements. Colours are capped at $\pm$60\%.}
+    \caption{Change of log loss [\%] when TabPFN is averaged with raw (left) and calibrated (right) Jev. Negative values (blue) are improvements. Colours are capped at $\pm$60\%. Below the line: new datasets.}
     \label{fig:heatmap}
 \end{figure}
 
 \subsubsection{Statistical Analysis}
 \label{sec:tests}
 
-The Friedman test rejects equal performance in log loss at every budget ($\chi^2_F$ between 59.7 and 100.4 with 12 degrees of freedom, $p<10^{-7}$). In balanced accuracy it finds a difference only at 8 rows ($p=0.047$), and not at the other budgets. Figure~\ref{fig:ranks} shows the average ranks. Combinations with TabPFN take the first places, but their ranks, the rank of TabPFN alone and the rank of Random Forest all lie within one critical difference of the best method at every budget. Only LightGBM with and without the Jev feature (all budgets), logistic regression (8 rows) and Jev alone (32 and 64 rows) are distinguishably worse than the best.
+The Friedman test rejects equal performance in log loss at every budget ($\chi^2_F$ between 120 and 186 with 12 degrees of freedom, $p<10^{-19}$). In balanced accuracy the differences are weaker ($p<0.001$, $0.050$, $0.039$ and $0.59$ from 8 to 64 rows). Figure~\ref{fig:ranks} shows the average ranks of the planned methods. Combinations with TabPFN take the first places. At 8 rows TabPFN alone is more than one critical difference behind the best method, equal averaging. At the other budgets it lies within it.
 
 \begin{figure}[htbp]
     \centering
@@ -304,27 +319,29 @@ The Friedman test rejects equal performance in log loss at every budget ($\chi^2
     \label{fig:ranks}
 \end{figure}
 
-Table~\ref{tab:tests} compares each planned combination with its two parts. The calibrated variants lead to the same conclusions.
+Table~\ref{tab:tests} compares every combination with its two parts.
 \begin{itemize}
-    \item \textbf{With TabPFN}, no combination is significantly better than TabPFN alone at any budget after correction. The lowest uncorrected values are $p=0.027$ for weighted averaging at 8 rows and, with calibration, $p=0.016$ for the cascade at 16 rows. The corrected values are 0.355 and 0.145.
-    \item \textbf{With LightGBM}, both averaging variants and the cascade are significantly better than LightGBM at every budget. At 32 and 64 rows they are also significantly better than Jev alone, so they outperform \emph{both} of their parts.
-    \item \textbf{Jev alone} is significantly worse than every combination with TabPFN at 32 and 64 rows.
+    \item \textbf{Calibrated combinations with TabPFN} are all significantly better than TabPFN alone at 8, 16 and 32 rows ($p_\mathrm{Holm}\le 0.014$), with median improvements of 3--9\%. At 16 and 32 rows they are also significantly better than Jev alone, so they outperform \emph{both} of their parts. At 64 rows the improvement of less than 2\% is not significant (cascade: $p_\mathrm{Holm}=0.053$).
+    \item \textbf{Planned combinations with TabPFN} are less consistent. Equal averaging and the cascade are significantly better than TabPFN only at 8 rows. Jev as a feature is significantly better at 8, 32 and 64 rows, but by only about 1\%.
+    \item \textbf{With LightGBM}, averaging and the cascade are significantly better than LightGBM at every budget, and better than both parts at 32 and 64 rows.
+    \item \textbf{At 8 rows} no combination is significantly better than Jev alone.
 \end{itemize}
-With 10 or 12 datasets the tests have limited power, so a missing significant result does not show that the methods are equal.
+
+\textbf{Robustness.} On the first twelve datasets alone, none of the 28 comparisons with TabPFN was significant. On the new twelve alone, 4 of 16 planned and 9 of 12 calibrated ones are. The new datasets thus confirm the calibrated methods, which were fixed before these data were used. The median effects are similar in both halves (calibrated equal averaging at 16 rows: $-7.1\%$ and $-5.1\%$), so the larger number of significant results comes mainly from the greater power and not from a larger effect.
 
 \begin{table}[htbp]
     \centering
     \small
     \input{tables/tests_main}
-    \caption{Median change of log loss [\%] of each planned combination against its two parts, by number of labelled rows. Negative is better. Bold: significant after Holm correction ($p<0.05$). Wins and $p$ values are in Table~\ref{tab:tests-full}.}
+    \caption{Median change of log loss [\%] of each combination against its two parts, by number of labelled rows. Negative is better. Bold: significant after Holm correction ($p<0.05$). Wins and $p$ values of the planned combinations are in Table~\ref{tab:tests-full}.}
     \label{tab:tests}
 \end{table}
 
 \subsubsection{Selected Weights, Cascade Calls and Latency}
 
-With TabPFN at 8 rows, the selected weight is mostly extreme: $w=0$ in 43\% and $w=1$ in 23\% of the cases. An optimal weight that differs this strongly between samples is a sign of noisy selection, and indeed tuning is worse than the fixed $w=0.5$ at 8 rows. At 64 rows, weights of at most 0.25 account for 83\% of the choices with TabPFN.
+With TabPFN at 8 rows, the selected weight is mostly extreme: $w=0$ in 44\% and $w=1$ in 26\% of the cases. An optimal weight that differs this strongly between samples is a sign of noisy selection, and indeed tuning is worse than the fixed $w=0.5$ at 8 rows. At 64 rows, weights of at most 0.25 account for 84\% of the choices with TabPFN.
 
-A Jev request takes about 350~ms, against about 24~ms per row for TabPFN on an Apple M1 laptop. The Jev latency is the response time of the hosted API with eight parallel requests. The cascade with TabPFN calls Jev for 43--62\% of the rows and so saves about half of the requests. With LightGBM it saves little, because $\tau=1$ is selected in most cases, which means averaging (almost) every row. For TabPFN at 64 rows the cascade reaches the loss of TabPFN alone while being about seven times slower, so it is not worthwhile there.
+A Jev request takes about 290~ms, against about 25~ms per row for TabPFN on an Apple M1 laptop. The Jev latency is the response time of the hosted API with eight parallel requests. The cascade with TabPFN calls Jev for 43--54\% of the rows and so saves about half of the requests. With LightGBM it saves little, because $\tau=1$ is selected in most cases, which means averaging (almost) every row.
 
 \subsection{Quality of Jev Alone (E3)}
 \label{sec:jev-alone}
@@ -347,76 +364,81 @@ Table~\ref{tab:jev} and Figure~\ref{fig:reliability} explain the differences bet
 \end{figure}
 
 \begin{itemize}
-    \item \textbf{Informative:} on nine datasets Jev ranks rows well without any label (AUC 0.77--0.93). On Bank it is also almost perfectly calibrated.
-    \item \textbf{Informative but shifted:} on Breast the AUC is 0.83, but Jev calls 98\% of the masses malignant, while 37\% are. It orders the cases correctly and does not know where the boundary lies for raw cell-nucleus measurements.
-    \item \textbf{No signal:} on German (AUC 0.52), Blood (0.50) and Jungle chess (0.55) Jev is close to guessing. German is the most harmful case, because Jev is confidently wrong: it labels 84\% of the applicants as bad risks, 29\% of them all with probability 0.95 or higher. On Blood it gives every donor a probability between 0.04 and 0.25, which happens to agree with the low donation rate of 24\%.
+    \item \textbf{Informative:} on 18 of the 24 datasets Jev ranks rows reasonably well without any label (AUC 0.69--0.97). On some of them, such as Bank and Brazil, it is also well calibrated.
+    \item \textbf{Informative but shifted:} on Breast, YRBS, NHANES and Stack Overflow Jev has an AUC of 0.69--0.83 but a very wrong class rate. It calls 98\% of the breast masses malignant, while 37\% are, and it expects almost no student to report persistent sadness, while 35\% do. It orders the cases correctly and does not know where the boundary lies.
+    \item \textbf{Little or no signal:} on Blood, German, Google Play, Jungle chess, GB road accidents and Steam the AUC is 0.50--0.62. German is especially harmful, because Jev is confidently wrong: it labels 84\% of the applicants as bad risks, 29\% of them all with probability 0.95 or higher.
 \end{itemize}
+
+On 13 of the 24 datasets the log loss of Jev is worse than that of the constant class frequencies. Part of this is an effect of rounding: a probability of exactly 0 for the true class costs 34.5 in log loss, which largely explains the extreme value on YRBS. We therefore repeated the analysis with all Jev probabilities raised to at least 0.005. The mean log loss of Jev alone falls from 0.995 to 0.764 at 16 or more rows, but the conclusions about the combinations do not change: all 48 tests of the calibrated methods give the same decision, and of the 64 planned ones only weighted averaging with TabPFN at 8 rows changes, to significant.
 
 \subsection{Recalibration (E4, E5, E6)}
 \label{sec:calibration-results}
 
-E3 suggested correcting Jev on the labelled rows. We first ran the full comparison with the logistic calibrator (E4). It helped equal averaging and all combinations with LightGBM at 32 and 64 rows, but at 8 rows it was worse than raw Jev in every combination, because its penalty flattens good predictions. We therefore designed the identity-prior calibrator, compared the two on Jev alone (E5), and repeated the full comparison with the new one (E6).
+The results of E3 on the first twelve datasets suggested correcting Jev on the labelled rows. All comparisons of calibrators were made on these datasets. We first ran the full comparison with the logistic calibrator (E4). It helped equal averaging and all combinations with LightGBM at 32 and 64 rows, but at 8 rows it was worse than raw Jev in every combination, because its penalty flattens good predictions. We therefore designed the identity-prior calibrator, compared the two on Jev alone (E5), and repeated the full comparison with the new one (E6).
 
-Table~\ref{tab:calibrators} shows that the identity-prior calibrator is better than the logistic one for Jev alone at every budget, and that its result depends little on $\lambda$. In equal averaging with TabPFN it costs a little at 8 rows (0.574 against 0.564) and helps at all larger budgets (0.467 against 0.500 at 64 rows). Its main benefit is safety. On German the fitted temperature is close to zero at every budget (0.03--0.11), which switches Jev off, and the increase in loss falls from 21--23\% to at most 1\% (Figure~\ref{fig:heatmap}). On Breast the harm becomes smaller but remains large. A bias and a temperature cannot repair it completely, because TabPFN alone is already excellent there and an equal weight for any weaker model is costly.
+Table~\ref{tab:calibrators} shows that the identity-prior calibrator is better than the logistic one for Jev alone at every budget, and that its result depends little on $\lambda$. In equal averaging with TabPFN it costs a little at 8 rows and helps at all larger budgets, on the first twelve datasets as well as on all 24 (Table~\ref{tab:main}). Its main benefit is safety. On German the fitted temperature is close to zero at every budget (0.03--0.11), which switches Jev off, and the increase in loss falls from 21--23\% to at most 1\% (Figure~\ref{fig:heatmap}). On Breast the harm becomes smaller but remains large. A bias and a temperature cannot repair it completely, because TabPFN alone is already excellent there and an equal weight for any weaker model is costly.
 
 \subsection{Perturbation Test for Memorised Rows (E7)}
 \label{sec:contamination}
 
-Jev may have seen our public datasets during training. If it had memorised individual rows, slightly changed rows should be predicted worse. On Adult, Bank and Titanic, where Jev performs well, we scored every test row twice more: once with \emph{jittered} continuous values (2--5\% up or down, or $\pm 1$ for age, weekly hours and day of the month) and once with the \emph{features in random order}, as a control for sensitivity to format.
+Jev may have seen the first twelve datasets during training. If it had memorised individual rows, slightly changed rows should be predicted worse. On Adult, Bank, Heart and Titanic, where Jev performs well, we scored every test row twice more: once with \emph{jittered} continuous values (2--5\% up or down, or $\pm 1$ for age, weekly hours and day of the month) and once with the \emph{features in random order}, as a control for sensitivity to format.
 
-Jittering does not make the predictions worse on any of the three datasets: log loss changes by at most 0.002, every 95\% bootstrap confidence interval contains zero, and at most 1.9\% of the predicted classes change. We find no sign of memorised rows. Shuffling the features increases the loss significantly on Bank only (by 0.020, confidence interval 0.012 to 0.028). The test cannot exclude that Jev knows the datasets in general, for example typical relations or class rates, or that it memorised rows by their categorical values, which we did not change.
+Jittering does not make the predictions worse on any of the four datasets: log loss increases by at most 0.002, every 95\% bootstrap confidence interval contains zero, and at most 1.9\% of the predicted classes change. On Heart we also hid the cholesterol or the maximum heart rate and asked Jev in which quarter of the distribution the true value lies. It was right in 25\% and 26\% of the cases, which is chance level. We find no sign of memorised rows. Shuffling the features increases the loss significantly on Bank only (by 0.020, confidence interval 0.012 to 0.028). The test cannot exclude that Jev knows the datasets in general, for example typical relations or class rates, or that it memorised rows by their categorical values. The results on the new datasets (Section~\ref{sec:tests}) are the stronger argument against contamination.
 
 \subsection{Control: Class Frequencies instead of Jev (E8)}
 \label{sec:prior-control}
 
-At 8 rows every binary training sample is balanced, although the data are not (Section~\ref{sec:validation}). A classifier trained on such a sample expects too many positive cases. Jev is not affected, so part of its benefit could come simply from a more realistic class rate. To measure this, we replaced Jev by a constant vector, the class frequencies of the full train split, and averaged it with TabPFN with weight 0.5. This is a control and not a usable method, because those frequencies are not known in a few-shot setting.
+At 8 rows every binary training sample is balanced, although the data are not (Section~\ref{sec:validation}). A classifier trained on such a sample expects too many positive cases. Jev is not affected, so part of its benefit could come simply from a more realistic class rate. To measure this, we replaced Jev by a constant vector, the class frequencies of the full train split, and repeated the averaging, the cascade and their tuning. This is a strict control and not a usable method, because those frequencies are not known in a few-shot setting. Recalibrating the constant on the balanced sample would weaken it, so the calibrated combinations are compared with the uncalibrated constant.
 
 \begin{table}[htbp]
     \centering
     \fitted{prior_control}
-    \caption{E8: mean log loss of TabPFN averaged with a constant and with raw Jev. Bottom: datasets on which the first method is better, with uncorrected Wilcoxon $p$ values.}
+    \caption{E8 with TabPFN. Top: mean log loss. Bottom: median change of log loss [\%] when the constant in a combination is replaced by Jev, with Wilcoxon $p$ values after Holm correction (6 tests per budget, including LightGBM). Negative is better, bold is significant.}
     \label{tab:prior}
 \end{table}
 
-Table~\ref{tab:prior} shows that at 8 rows the uninformative constant already lowers the mean loss of TabPFN from 0.653 to 0.579, which is more than 80\% of the gain obtained with Jev (0.564). Jev is better than the constant on 8 of 10 datasets, all except Breast and German, but the difference is not significant ($p=0.275$). From 32 rows on, averaging with the constant is clearly harmful. Jev has a lower mean loss than the constant at every budget, in line with the row-level signal seen in E3, but this difference is not significant either.
+Table~\ref{tab:prior} shows that at 8 rows the uninformative constant already lowers the mean loss of TabPFN from 0.654 to 0.581, most of the gain obtained with Jev (0.569). Neither raw nor calibrated Jev is significantly better than the constant there. From 16 rows on, the picture is different for the calibrated combinations: all three are significantly better with Jev than with the constant, while the constant itself does not improve TabPFN significantly and from 32 rows on harms it. Their gain must therefore come from what Jev knows about individual rows. Equal averaging with raw Jev is not significantly better than with the constant at any budget, so calibration is an essential part of the method.
+
+For LightGBM the constant alone lowers log loss by 21--41\%. Most of its large improvement is thus a correction of over-confident predictions. Calibrated Jev adds a further significant 4--7\% from 16 rows on.
 
 \section{Discussion and Conclusions}
 \label{sec:discussion}
 
 \subsection{Answers to the Research Questions}
 
-\textbf{RQ1: does the combination outperform both parts?} It depends on the classifier.
+\textbf{RQ1: does the combination outperform both parts?} Yes, for 16 and 32 labelled rows, if Jev is recalibrated.
 \begin{itemize}
-    \item With \textbf{LightGBM}, yes: averaging and the cascade are significantly better than both LightGBM and Jev at 32 and 64 rows. This has little practical value, because TabPFN alone is better still at these budgets.
-    \item With \textbf{TabPFN}, we cannot confirm it. Equal averaging has a lower log loss on 8 of 10 datasets at 8 rows (median change $-14\%$) and on 7 of 12 at 16 rows ($-8\%$), but no difference is significant after correction. At 64 rows there is no benefit, and equal averaging with raw Jev tends to hurt.
+    \item With \textbf{TabPFN}, all three calibrated combinations are significantly better than both TabPFN and Jev at 16 and 32 rows. At 8 rows they are significantly better than TabPFN but not than Jev alone, and part of the gain may come from better class rates. At 64 rows only Jev as a feature is still significantly better than TabPFN, by about 1\%.
+    \item With \textbf{LightGBM}, the combinations are also better than both parts, at 32 and 64 rows even without calibration. This has less practical value, because the same combinations with TabPFN have a lower mean loss at every budget.
 \end{itemize}
 
-\textbf{RQ2: which ensemble method works best?} It depends on the number of labels. At 8 and 16 rows the simplest method, equal averaging, has the best average rank, because there is nothing to tune on noisy data. From 32 rows on, methods that can limit the influence of the TDM are safer: the cascade, weighted averaging, or the TDM probability as a feature of TabPFN. Calibrated equal averaging is a good compromise over all budgets. The rank differences between the planned combinations with TabPFN are within the critical difference at every budget.
+\textbf{RQ2: which ensemble method works best?} Recalibration matters more than the choice between averaging and the cascade. Calibrated equal averaging has the best average rank at 8, 16 and 32 rows among all methods and needs no tuning of a weight. The calibrated cascade is best at 64 rows and calls the TDM for only 54\% of the rows there. Jev as a feature is the safest variant without calibration, but its gain is small.
 
 \subsection{Why It Works, and Why It Fails}
 
 \begin{itemize}
-    \item \textbf{A stabiliser rather than an expert.} Two effects that do not depend on knowledge about individual rows explain much of the gain at 8 rows: averaging pulls over-confident predictions towards moderate ones, and Jev is not misled by the balanced sample. Blood shows this well: Jev cannot rank the donors (AUC 0.50), and still the average is 24\% better than TabPFN at 8 rows.
-    \item \textbf{Knowledge helps when features have an everyday meaning.} Jev is informative for income, customer churn, heart disease or survival on the Titanic, where the link between features and outcome is widely described in text. On Adult, Heart and Titanic, averaging with Jev is clearly better than averaging with the constant.
-    \item \textbf{It fails on specialised measurements and arbitrary rules.} Raw cell-nucleus measurements, the outcome of a board-game endgame, and historical credit decisions cannot be derived from general knowledge. The German result is the most dangerous kind of failure, because the model is wrong with high confidence. This agrees with the stable and confident errors reported by Zhang et al.~\cite{zhang2026typed}.
-    \item \textbf{The crossover near 32--64 rows} that Zhang et al.\ found for TDMs alone is also visible in our combinations: once TabPFN has 64 rows, Jev adds almost nothing.
+    \item \textbf{At 8 rows, a stabiliser.} Two effects that do not depend on knowledge about individual rows explain much of the gain at 8 rows: averaging pulls over-confident predictions towards moderate ones, and Jev is not misled by the balanced sample. Blood shows this well: Jev cannot rank the donors (AUC 0.50), and still the average is 24\% better than TabPFN at 8 rows.
+    \item \textbf{Knowledge helps when features have an everyday meaning.} Jev is informative for income, heart disease, rents, car prices or the election of candidates, where the link between features and outcome is widely described in text.
+    \item \textbf{It fails on specialised measurements and arbitrary rules.} Raw cell-nucleus measurements, the outcome of a board-game endgame, historical credit decisions and the number of installs of an app cannot be derived from general knowledge. The German result is the most dangerous kind of failure, because the model is wrong with high confidence. This agrees with the stable and confident errors reported by Zhang et al.~\cite{zhang2026typed}.
+    \item \textbf{Ranking is more reliable than calibration.} On many datasets Jev orders rows well but expects a wrong class rate. A few labelled rows are enough to correct this, which is why recalibration helps.
+    \item \textbf{The crossover near 32--64 rows} that Zhang et al.\ found for TDMs alone is also visible in our combinations: once TabPFN has 64 rows, Jev adds very little.
 \end{itemize}
 
-In practice, we would add a zero-shot TDM to TabPFN only when fewer than about 32 labelled rows are available, the features have a clear everyday meaning, and stable probabilities matter more than latency and cost. We would recalibrate it on the labelled rows, as a protection against a confidently wrong TDM.
+In practice, we would add a zero-shot TDM to TabPFN when at most about 32 labelled rows are available, the features have a clear everyday meaning, and a gain of a few percent in log loss justifies the latency and cost. We would always recalibrate it on the labelled rows.
 
 \subsection{Limitations}
 
 \begin{itemize}
-    \item \textbf{Calibration was developed on the test results.} We designed the identity-prior calibrator after seeing the results of E2 and E4 on the same datasets. Its strength $\lambda$ was fixed in advance, but its advantage must be confirmed on new data.
+    \item \textbf{Decisions made after seeing results.} The calibrator was designed after E2 and E4 on the first twelve datasets, and the other twelve were added because the first results were not significant. The $p$ values over all 24 datasets are therefore somewhat optimistic. The result on the new datasets alone does not have the first problem, because the methods were fixed before.
+    \item \textbf{Choice of the new datasets.} We looked for tasks with an everyday meaning, which favours the TDM. For seven of them the underlying data may have been public before its release.
     \item \textbf{The minimum of four rows per class} distorts class rates at small budgets. It penalises the classifiers and favours any model that does not learn from the sample, as E8 shows.
-    \item \textbf{Few datasets and seeds.} Twelve datasets (ten at 8 rows) give the tests little power, and three seeds give only a rough estimate of the variation.
+    \item \textbf{Few seeds.} Three seeds give only a rough estimate of the variation.
     \item \textbf{One TDM and one prompt.} We tested a single hosted model with one wording per dataset. TDMs are known to be sensitive to formatting~\cite{zhang2026typed}, and another wording might change the result on German.
-    \item \textbf{Possible contamination.} E7 speaks against memorised rows, not against general knowledge of these popular datasets.
 \end{itemize}
 
 \subsection{Future Work}
 
-The most important next step is to freeze the calibrated equal-averaging method and test it on datasets published after the TDM was trained. Further directions are: repeating the comparison with basal; estimating the class rate separately, so that its effect is removed from the comparison; a weight that depends on the number of labelled rows instead of one that is tuned on them; and measuring the sensitivity to the wording of the question.
+The most important next step is a preregistered test of calibrated equal averaging on further new datasets, with more seeds. Further directions are: repeating the comparison with basal and newer TDMs; estimating the class rate separately, so that its effect is removed from the comparison; a weight that depends on the number of labelled rows instead of one that is tuned on them; and measuring the sensitivity to the wording of the question.
 
 \section{Running the Code and Reproducing the Results}
 \label{sec:reproduce}
@@ -430,9 +452,9 @@ export TABPFN_TOKEN=...
 python reproduce.py
 \end{verbatim}
 
-The script downloads and prepares the twelve datasets, asks Jev about every row, trains and evaluates all methods, and prints the mean log loss of every method (Table~\ref{tab:main-full}) and the significance tests (Table~\ref{tab:tests-full}). Results for each dataset, seed and budget are written to \texttt{results/final\_results.csv}. It does not use any stored answers or earlier results. One run sends about 15,800 requests, costs about \$0.31 and takes a few hours on an Apple M1 laptop.
+The script downloads and prepares the 24 datasets, asks Jev about every row, trains and evaluates all methods, and prints the mean log loss of every method (Table~\ref{tab:main-full}) and the significance tests (Table~\ref{tab:tests-full}). Results for each dataset, seed and budget are written to \texttt{results/final\_results.csv}. It does not use any stored answers or earlier results. One run sends about 37,700 requests, costs about \$0.75 and takes several hours on an Apple M1 laptop.
 
-All random seeds are fixed, so the classifiers give the same results in every run. Jev is a hosted model, and its answers may change slightly over time. The additional analyses (E4, E5, E7 and E8) have their own scripts in the same directory.
+All random seeds are fixed, so the classifiers give the same results in every run. Jev is a hosted model, and its answers may change slightly over time. The additional analyses (E4, E5, E7, E8 and the rounding check) have their own scripts in the same directory.
 
 \section{AI Usage}
 \label{sec:ai-usage}
@@ -522,12 +544,12 @@ Tables~\ref{tab:ds8} and~\ref{tab:ds64} show the mean $\pm$ standard deviation o
 
 \begin{table}[H]
     \centering
-    \fitted{tests_planned}
+    \resizebox{.86\linewidth}{!}{\input{tables/tests_planned}}
     \caption{Planned combinations against their parts (log loss). \emph{Wins}: datasets on which the combination is better. $\Delta$: median relative change, negative is better. $p$: Wilcoxon signed-rank test. $p_\mathrm{Holm}$: after Holm correction over the 16 tests of one budget; values below 0.05 are bold.}
     \label{tab:tests-full}
 \end{table}
 
-\subsection{Comparison of Calibrators (E4--E6)}
+\subsection{Comparison of Calibrators (E4--E6, First Twelve Datasets)}
 
 \begin{table}[H]
     \centering

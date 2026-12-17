@@ -1,0 +1,9 @@
+2026-12-17 09:35:07,717 INFO btl.tdm: TDM heart/test: 276 rows (276 cached) in 0.0 s.
+2026-12-17 09:35:14,865 INFO btl.tdm: TDM heart/jitter: 276 rows (0 cached) in 7.1 s.
+2026-12-17 09:35:22,192 INFO btl.tdm: TDM heart/shuffle: 276 rows (0 cached) in 7.3 s.
+2026-12-17 09:35:35,832 INFO root: TDM API calls: 1050, reported cost: 0.025232 credits.
+dataset            variant   n  log_loss_orig  log_loss_new  delta_log_loss  delta_ci_low  delta_ci_high  bal_acc_orig  bal_acc_new  flip_rate  mean_abs_dp  auc_orig  auc_new  recall_acc  recall_ci_low  recall_ci_high  recall_mean_p_true  recall_rf_acc
+  heart             jitter 276          0.354         0.408           0.054         0.030          0.079         0.829        0.822      0.065        0.077     0.924    0.901         NaN            NaN             NaN                 NaN            NaN
+  heart            shuffle 276          0.354         0.365           0.011        -0.006          0.027         0.829        0.838      0.047        0.038     0.924    0.919         NaN            NaN             NaN                 NaN            NaN
+  heart recall:Cholesterol 222            NaN           NaN             NaN           NaN            NaN           NaN          NaN        NaN          NaN       NaN      NaN       0.824          0.774           0.874               0.699          0.252
+  heart       recall:MaxHR 276            NaN           NaN             NaN           NaN            NaN           NaN          NaN        NaN          NaN       NaN      NaN       0.830          0.785           0.874               0.745          0.428

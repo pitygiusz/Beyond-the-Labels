@@ -1,0 +1,194 @@
+2026-12-14 15:20:21,228 INFO btl.tdm: TDM breast/test: 171 rows (171 cached) in 0.0 s.
+2026-12-14 15:20:21,258 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:21:24,210 INFO btl.pipeline: breast seed 11 budget 8: 18 results in 63.0 s.
+2026-12-14 15:22:26,616 INFO btl.pipeline: breast seed 11 budget 16: 18 results in 62.4 s.
+2026-12-14 15:23:29,460 INFO btl.pipeline: breast seed 11 budget 32: 18 results in 62.8 s.
+2026-12-14 15:24:35,448 INFO btl.pipeline: breast seed 11 budget 64: 18 results in 66.0 s.
+2026-12-14 15:24:35,496 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:25:34,527 INFO btl.pipeline: breast seed 22 budget 8: 18 results in 59.0 s.
+2026-12-14 15:26:34,767 INFO btl.pipeline: breast seed 22 budget 16: 18 results in 60.2 s.
+2026-12-14 15:27:37,066 INFO btl.pipeline: breast seed 22 budget 32: 18 results in 62.1 s.
+2026-12-14 15:28:41,761 INFO btl.pipeline: breast seed 22 budget 64: 18 results in 64.7 s.
+2026-12-14 15:28:41,802 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:29:41,636 INFO btl.pipeline: breast seed 33 budget 8: 18 results in 59.8 s.
+2026-12-14 15:30:41,501 INFO btl.pipeline: breast seed 33 budget 16: 18 results in 59.9 s.
+2026-12-14 15:31:43,193 INFO btl.pipeline: breast seed 33 budget 32: 18 results in 61.7 s.
+2026-12-14 15:32:48,039 INFO btl.pipeline: breast seed 33 budget 64: 18 results in 64.8 s.
+2026-12-14 15:32:48,096 INFO btl.tdm: TDM blood/test: 225 rows (225 cached) in 0.0 s.
+2026-12-14 15:32:48,125 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:33:32,164 INFO btl.pipeline: blood seed 11 budget 8: 18 results in 44.0 s.
+2026-12-14 15:34:17,253 INFO btl.pipeline: blood seed 11 budget 16: 18 results in 45.1 s.
+2026-12-14 15:35:00,156 INFO btl.pipeline: blood seed 11 budget 32: 18 results in 42.9 s.
+2026-12-14 15:35:36,660 INFO btl.pipeline: blood seed 11 budget 64: 18 results in 36.5 s.
+2026-12-14 15:35:36,680 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:36:03,682 INFO btl.pipeline: blood seed 22 budget 8: 18 results in 27.0 s.
+2026-12-14 15:36:30,650 INFO btl.pipeline: blood seed 22 budget 16: 18 results in 27.0 s.
+2026-12-14 15:36:57,908 INFO btl.pipeline: blood seed 22 budget 32: 18 results in 27.3 s.
+2026-12-14 15:37:26,579 INFO btl.pipeline: blood seed 22 budget 64: 18 results in 28.7 s.
+2026-12-14 15:37:26,599 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:37:53,138 INFO btl.pipeline: blood seed 33 budget 8: 18 results in 26.5 s.
+2026-12-14 15:38:19,913 INFO btl.pipeline: blood seed 33 budget 16: 18 results in 26.8 s.
+2026-12-14 15:38:46,502 INFO btl.pipeline: blood seed 33 budget 32: 18 results in 26.6 s.
+2026-12-14 15:39:15,035 INFO btl.pipeline: blood seed 33 budget 64: 18 results in 28.5 s.
+2026-12-14 15:39:15,080 INFO btl.tdm: TDM diabetes/test: 231 rows (231 cached) in 0.0 s.
+2026-12-14 15:39:15,101 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:39:43,532 INFO btl.pipeline: diabetes seed 11 budget 8: 18 results in 28.4 s.
+2026-12-14 15:40:11,721 INFO btl.pipeline: diabetes seed 11 budget 16: 18 results in 28.2 s.
+2026-12-14 15:40:40,230 INFO btl.pipeline: diabetes seed 11 budget 32: 18 results in 28.5 s.
+2026-12-14 15:41:09,922 INFO btl.pipeline: diabetes seed 11 budget 64: 18 results in 29.7 s.
+2026-12-14 15:41:09,947 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:41:37,401 INFO btl.pipeline: diabetes seed 22 budget 8: 18 results in 27.5 s.
+2026-12-14 15:42:04,747 INFO btl.pipeline: diabetes seed 22 budget 16: 18 results in 27.3 s.
+2026-12-14 15:42:33,016 INFO btl.pipeline: diabetes seed 22 budget 32: 18 results in 28.3 s.
+2026-12-14 15:43:02,178 INFO btl.pipeline: diabetes seed 22 budget 64: 18 results in 29.2 s.
+2026-12-14 15:43:02,205 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:43:30,076 INFO btl.pipeline: diabetes seed 33 budget 8: 18 results in 27.9 s.
+2026-12-14 15:43:57,580 INFO btl.pipeline: diabetes seed 33 budget 16: 18 results in 27.5 s.
+2026-12-14 15:44:26,167 INFO btl.pipeline: diabetes seed 33 budget 32: 18 results in 28.6 s.
+2026-12-14 15:44:55,445 INFO btl.pipeline: diabetes seed 33 budget 64: 18 results in 29.3 s.
+2026-12-14 15:44:55,493 INFO btl.tdm: TDM titanic/test: 268 rows (268 cached) in 0.0 s.
+2026-12-14 15:44:55,514 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:45:29,852 INFO btl.pipeline: titanic seed 11 budget 8: 18 results in 34.3 s.
+2026-12-14 15:46:04,903 INFO btl.pipeline: titanic seed 11 budget 16: 18 results in 35.0 s.
+2026-12-14 15:46:44,181 INFO btl.pipeline: titanic seed 11 budget 32: 18 results in 39.3 s.
+2026-12-14 15:47:26,119 INFO btl.pipeline: titanic seed 11 budget 64: 18 results in 41.9 s.
+2026-12-14 15:47:26,143 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:47:56,921 INFO btl.pipeline: titanic seed 22 budget 8: 18 results in 30.8 s.
+2026-12-14 15:48:31,062 INFO btl.pipeline: titanic seed 22 budget 16: 18 results in 34.1 s.
+2026-12-14 15:49:09,435 INFO btl.pipeline: titanic seed 22 budget 32: 18 results in 38.4 s.
+2026-12-14 15:49:50,525 INFO btl.pipeline: titanic seed 22 budget 64: 18 results in 41.1 s.
+2026-12-14 15:49:50,549 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:50:26,228 INFO btl.pipeline: titanic seed 33 budget 8: 18 results in 35.7 s.
+2026-12-14 15:51:01,581 INFO btl.pipeline: titanic seed 33 budget 16: 18 results in 35.4 s.
+2026-12-14 15:51:40,084 INFO btl.pipeline: titanic seed 33 budget 32: 18 results in 38.5 s.
+2026-12-14 15:52:22,132 INFO btl.pipeline: titanic seed 33 budget 64: 18 results in 42.0 s.
+2026-12-14 15:52:22,182 INFO btl.tdm: TDM heart/test: 276 rows (276 cached) in 0.0 s.
+2026-12-14 15:52:22,198 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:53:00,970 INFO btl.pipeline: heart seed 11 budget 8: 18 results in 38.8 s.
+2026-12-14 15:53:40,661 INFO btl.pipeline: heart seed 11 budget 16: 18 results in 39.7 s.
+2026-12-14 15:54:21,129 INFO btl.pipeline: heart seed 11 budget 32: 18 results in 40.5 s.
+2026-12-14 15:55:04,736 INFO btl.pipeline: heart seed 11 budget 64: 18 results in 43.6 s.
+2026-12-14 15:55:04,761 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:55:41,549 INFO btl.pipeline: heart seed 22 budget 8: 18 results in 36.8 s.
+2026-12-14 15:56:19,138 INFO btl.pipeline: heart seed 22 budget 16: 18 results in 37.6 s.
+2026-12-14 15:56:56,573 INFO btl.pipeline: heart seed 22 budget 32: 18 results in 37.4 s.
+2026-12-14 15:57:38,654 INFO btl.pipeline: heart seed 22 budget 64: 18 results in 42.1 s.
+2026-12-14 15:57:38,679 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 15:58:14,784 INFO btl.pipeline: heart seed 33 budget 8: 18 results in 36.1 s.
+2026-12-14 15:58:53,718 INFO btl.pipeline: heart seed 33 budget 16: 18 results in 38.9 s.
+2026-12-14 15:59:32,992 INFO btl.pipeline: heart seed 33 budget 32: 18 results in 39.3 s.
+2026-12-14 16:00:14,615 INFO btl.pipeline: heart seed 33 budget 64: 18 results in 41.6 s.
+2026-12-14 16:00:14,682 INFO btl.tdm: TDM german/test: 300 rows (300 cached) in 0.0 s.
+2026-12-14 16:00:14,704 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:01:00,634 INFO btl.pipeline: german seed 11 budget 8: 18 results in 45.9 s.
+2026-12-14 16:01:46,998 INFO btl.pipeline: german seed 11 budget 16: 18 results in 46.4 s.
+2026-12-14 16:02:36,992 INFO btl.pipeline: german seed 11 budget 32: 18 results in 50.0 s.
+2026-12-14 16:03:29,993 INFO btl.pipeline: german seed 11 budget 64: 18 results in 53.0 s.
+2026-12-14 16:03:30,021 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:04:16,995 INFO btl.pipeline: german seed 22 budget 8: 18 results in 47.0 s.
+2026-12-14 16:05:07,809 INFO btl.pipeline: german seed 22 budget 16: 18 results in 50.8 s.
+2026-12-14 16:05:55,810 INFO btl.pipeline: german seed 22 budget 32: 18 results in 48.0 s.
+2026-12-14 16:06:48,224 INFO btl.pipeline: german seed 22 budget 64: 18 results in 52.4 s.
+2026-12-14 16:06:48,255 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:07:33,823 INFO btl.pipeline: german seed 33 budget 8: 18 results in 45.6 s.
+2026-12-14 16:08:22,694 INFO btl.pipeline: german seed 33 budget 16: 18 results in 48.9 s.
+2026-12-14 16:09:14,394 INFO btl.pipeline: german seed 33 budget 32: 18 results in 51.7 s.
+2026-12-14 16:10:06,164 INFO btl.pipeline: german seed 33 budget 64: 18 results in 51.8 s.
+2026-12-14 16:10:06,248 INFO btl.tdm: TDM car/test: 519 rows (519 cached) in 0.1 s.
+2026-12-14 16:10:06,249 WARNING btl.pipeline: car seed 11: budget 8 cannot hold 4 rows per class for 4 classes; skipped.
+2026-12-14 16:10:06,268 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:10:48,860 INFO btl.pipeline: car seed 11 budget 16: 18 results in 42.6 s.
+2026-12-14 16:11:33,441 INFO btl.pipeline: car seed 11 budget 32: 18 results in 44.6 s.
+2026-12-14 16:12:19,532 INFO btl.pipeline: car seed 11 budget 64: 18 results in 46.1 s.
+2026-12-14 16:12:19,535 WARNING btl.pipeline: car seed 22: budget 8 cannot hold 4 rows per class for 4 classes; skipped.
+2026-12-14 16:12:19,563 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:13:01,115 INFO btl.pipeline: car seed 22 budget 16: 18 results in 41.6 s.
+2026-12-14 16:13:44,930 INFO btl.pipeline: car seed 22 budget 32: 18 results in 43.8 s.
+2026-12-14 16:14:30,193 INFO btl.pipeline: car seed 22 budget 64: 18 results in 45.3 s.
+2026-12-14 16:14:30,196 WARNING btl.pipeline: car seed 33: budget 8 cannot hold 4 rows per class for 4 classes; skipped.
+2026-12-14 16:14:30,224 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:15:12,083 INFO btl.pipeline: car seed 33 budget 16: 18 results in 41.9 s.
+2026-12-14 16:15:56,327 INFO btl.pipeline: car seed 33 budget 32: 18 results in 44.2 s.
+2026-12-14 16:16:41,643 INFO btl.pipeline: car seed 33 budget 64: 18 results in 45.3 s.
+2026-12-14 16:16:41,984 INFO btl.tdm: TDM telco/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-14 16:16:42,006 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:18:01,323 INFO btl.pipeline: telco seed 11 budget 8: 18 results in 79.3 s.
+2026-12-14 16:19:26,422 INFO btl.pipeline: telco seed 11 budget 16: 18 results in 85.1 s.
+2026-12-14 16:20:51,485 INFO btl.pipeline: telco seed 11 budget 32: 18 results in 85.1 s.
+2026-12-14 16:22:20,425 INFO btl.pipeline: telco seed 11 budget 64: 18 results in 88.9 s.
+2026-12-14 16:22:20,458 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:23:39,616 INFO btl.pipeline: telco seed 22 budget 8: 18 results in 79.2 s.
+2026-12-14 16:25:01,624 INFO btl.pipeline: telco seed 22 budget 16: 18 results in 82.0 s.
+2026-12-14 16:26:25,076 INFO btl.pipeline: telco seed 22 budget 32: 18 results in 83.4 s.
+2026-12-14 16:27:49,992 INFO btl.pipeline: telco seed 22 budget 64: 18 results in 84.9 s.
+2026-12-14 16:27:50,026 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:29:08,161 INFO btl.pipeline: telco seed 33 budget 8: 18 results in 78.1 s.
+2026-12-14 16:30:30,381 INFO btl.pipeline: telco seed 33 budget 16: 18 results in 82.2 s.
+2026-12-14 16:31:54,703 INFO btl.pipeline: telco seed 33 budget 32: 18 results in 84.3 s.
+2026-12-14 16:33:19,923 INFO btl.pipeline: telco seed 33 budget 64: 18 results in 85.2 s.
+2026-12-14 16:33:20,343 INFO btl.tdm: TDM california/test: 2000 rows (2000 cached) in 0.4 s.
+2026-12-14 16:33:20,362 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:34:08,404 INFO btl.pipeline: california seed 11 budget 8: 18 results in 48.0 s.
+2026-12-14 16:34:57,640 INFO btl.pipeline: california seed 11 budget 16: 18 results in 49.2 s.
+2026-12-14 16:35:47,910 INFO btl.pipeline: california seed 11 budget 32: 18 results in 50.3 s.
+2026-12-14 16:36:38,116 INFO btl.pipeline: california seed 11 budget 64: 18 results in 50.2 s.
+2026-12-14 16:36:38,148 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:37:25,330 INFO btl.pipeline: california seed 22 budget 8: 18 results in 47.2 s.
+2026-12-14 16:38:12,623 INFO btl.pipeline: california seed 22 budget 16: 18 results in 47.3 s.
+2026-12-14 16:39:00,677 INFO btl.pipeline: california seed 22 budget 32: 18 results in 48.1 s.
+2026-12-14 16:39:52,554 INFO btl.pipeline: california seed 22 budget 64: 18 results in 51.9 s.
+2026-12-14 16:39:52,587 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:40:40,319 INFO btl.pipeline: california seed 33 budget 8: 18 results in 47.7 s.
+2026-12-14 16:41:28,305 INFO btl.pipeline: california seed 33 budget 16: 18 results in 48.0 s.
+2026-12-14 16:42:17,981 INFO btl.pipeline: california seed 33 budget 32: 18 results in 49.7 s.
+2026-12-14 16:43:09,152 INFO btl.pipeline: california seed 33 budget 64: 18 results in 51.2 s.
+2026-12-14 16:43:09,530 INFO btl.tdm: TDM adult/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-14 16:43:09,550 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:44:21,720 INFO btl.pipeline: adult seed 11 budget 8: 18 results in 72.2 s.
+2026-12-14 16:45:44,326 INFO btl.pipeline: adult seed 11 budget 16: 18 results in 82.6 s.
+2026-12-14 16:47:16,960 INFO btl.pipeline: adult seed 11 budget 32: 18 results in 92.6 s.
+2026-12-14 16:49:02,695 INFO btl.pipeline: adult seed 11 budget 64: 18 results in 105.7 s.
+2026-12-14 16:49:02,734 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:50:15,082 INFO btl.pipeline: adult seed 22 budget 8: 18 results in 72.3 s.
+2026-12-14 16:51:34,356 INFO btl.pipeline: adult seed 22 budget 16: 18 results in 79.3 s.
+2026-12-14 16:53:06,398 INFO btl.pipeline: adult seed 22 budget 32: 18 results in 92.0 s.
+2026-12-14 16:54:48,000 INFO btl.pipeline: adult seed 22 budget 64: 18 results in 101.6 s.
+2026-12-14 16:54:48,035 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 16:56:06,919 INFO btl.pipeline: adult seed 33 budget 8: 18 results in 78.0 s.
+2026-12-14 16:57:24,759 INFO btl.pipeline: adult seed 33 budget 16: 18 results in 77.8 s.
+2026-12-14 16:58:58,246 INFO btl.pipeline: adult seed 33 budget 32: 18 results in 93.5 s.
+2026-12-14 17:00:49,891 INFO btl.pipeline: adult seed 33 budget 64: 18 results in 111.6 s.
+2026-12-14 17:00:50,299 INFO btl.tdm: TDM bank/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-14 17:00:50,322 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:02:06,257 INFO btl.pipeline: bank seed 11 budget 8: 18 results in 75.9 s.
+2026-12-14 17:03:25,876 INFO btl.pipeline: bank seed 11 budget 16: 18 results in 79.6 s.
+2026-12-14 17:04:51,064 INFO btl.pipeline: bank seed 11 budget 32: 18 results in 85.2 s.
+2026-12-14 17:06:22,912 INFO btl.pipeline: bank seed 11 budget 64: 18 results in 91.8 s.
+2026-12-14 17:06:22,949 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:07:35,778 INFO btl.pipeline: bank seed 22 budget 8: 18 results in 72.8 s.
+2026-12-14 17:08:53,697 INFO btl.pipeline: bank seed 22 budget 16: 18 results in 77.9 s.
+2026-12-14 17:10:18,654 INFO btl.pipeline: bank seed 22 budget 32: 18 results in 85.0 s.
+2026-12-14 17:11:50,557 INFO btl.pipeline: bank seed 22 budget 64: 18 results in 91.9 s.
+2026-12-14 17:11:50,598 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:13:03,980 INFO btl.pipeline: bank seed 33 budget 8: 18 results in 73.4 s.
+2026-12-14 17:14:21,680 INFO btl.pipeline: bank seed 33 budget 16: 18 results in 77.7 s.
+2026-12-14 17:15:44,402 INFO btl.pipeline: bank seed 33 budget 32: 18 results in 82.7 s.
+2026-12-14 17:17:12,003 INFO btl.pipeline: bank seed 33 budget 64: 18 results in 87.6 s.
+2026-12-14 17:17:12,384 INFO btl.tdm: TDM jungle/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-14 17:17:12,386 WARNING btl.pipeline: jungle seed 11: budget 8 cannot hold 4 rows per class for 3 classes; skipped.
+2026-12-14 17:17:12,403 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:18:06,729 INFO btl.pipeline: jungle seed 11 budget 16: 18 results in 54.3 s.
+2026-12-14 17:19:01,873 INFO btl.pipeline: jungle seed 11 budget 32: 18 results in 55.1 s.
+2026-12-14 17:19:57,597 INFO btl.pipeline: jungle seed 11 budget 64: 18 results in 55.7 s.
+2026-12-14 17:19:57,613 WARNING btl.pipeline: jungle seed 22: budget 8 cannot hold 4 rows per class for 3 classes; skipped.
+2026-12-14 17:19:57,643 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:20:48,998 INFO btl.pipeline: jungle seed 22 budget 16: 18 results in 51.4 s.
+2026-12-14 17:21:40,407 INFO btl.pipeline: jungle seed 22 budget 32: 18 results in 51.4 s.
+2026-12-14 17:22:33,399 INFO btl.pipeline: jungle seed 22 budget 64: 18 results in 53.0 s.
+2026-12-14 17:22:33,403 WARNING btl.pipeline: jungle seed 33: budget 8 cannot hold 4 rows per class for 3 classes; skipped.
+2026-12-14 17:22:33,430 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-14 17:23:24,670 INFO btl.pipeline: jungle seed 33 budget 16: 18 results in 51.2 s.
+2026-12-14 17:24:16,074 INFO btl.pipeline: jungle seed 33 budget 32: 18 results in 51.4 s.
+2026-12-14 17:25:10,564 INFO btl.pipeline: jungle seed 33 budget 64: 18 results in 54.5 s.
+2026-12-14 17:25:10,570 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-14 17:25:10,570 INFO root: Results in results/jev_idcal.csv
