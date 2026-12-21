@@ -3,7 +3,7 @@
     python preprocess/build.py            # all datasets
     python preprocess/build.py adult car  # selected ones
 
-Raw sources (each in its own folder under data/raw/):
+Raw sources (each in its own folder under data/raw/, downloaded by preprocess/download.py):
   adult     UCI 2       adult.data / adult.test (official split)
   bank      UCI 222     bank-full.csv
   german    UCI 144     german.data
@@ -11,18 +11,18 @@ Raw sources (each in its own folder under data/raw/):
   blood     UCI 176     transfusion.data
   telco     Kaggle blastchar/telco-customer-churn
   titanic   Kaggle yasserh/titanic-dataset (copy of the competition train.csv, 891 rows)
-  diabetes  OpenML 37   (Pima Indians diabetes)
-  jungle    OpenML 41027 (jungle_chess_2pcs_raw_endgame_complete)
-  california, breast    scikit-learn loaders
-  heart     see preprocess/heart.py
+  diabetes  OpenML 37   dataset_37_diabetes.arff (Pima Indians diabetes)
+  jungle    OpenML 41027 jungle_chess_2pcs_raw_endgame_complete.arff
+  california StatLib    cal_housing.data (from cal_housing.tgz)
+  breast    included in scikit-learn
+  heart     Kaggle fedesoriano/heart-failure-prediction (heart.csv)
 
 Shared rules: identifiers dropped; coded categories mapped to readable labels;
 physiologically impossible zeros set to missing; stratified 70/30 split with seed
 2026 unless the source has an official test split; test sets larger than
 MAX_TEST_ROWS are cut to a fixed stratified sample of that size (TDM API budget).
 """
-from __future__ import annotations
-
+import io
 import json
 import re
 import sys
@@ -40,15 +40,17 @@ TEST_SIZE = 0.3
 MAX_TEST_ROWS = 2000
 
 
-def save(name: str, df: pd.DataFrame, target: str, class_values: list, class_names: list[str],
-         task_instructions: str, context: str, categorical: list[str], feature_labels: dict[str, str],
-         test: pd.DataFrame | None = None, text_column: str | None = None, notes: str = "") -> None:
-    """Split (unless ``test`` is given), cap the test set, write CSVs and meta.json."""
+def save(name, df, target, class_values, class_names, task_instructions, context, categorical, feature_labels,
+         test=None, text_column=None, notes=""):
+    """Split into train and test (unless test is given), cut the test set, write the CSVs and meta.json."""
     if test is None:
         train, test = train_test_split(df, test_size=TEST_SIZE, stratify=df[target], random_state=SEED)
         split = {"test_size": TEST_SIZE, "seed": SEED, "stratified": True}
     else:
-        train, split = df, {"official": True}
+        train = df
+        split = {"official": True}
+
+    # Fewer test rows means fewer paid TDM requests.
     full_test_rows = len(test)
     if len(test) > MAX_TEST_ROWS:
         test, _ = train_test_split(test, train_size=MAX_TEST_ROWS, stratify=test[target], random_state=SEED)
@@ -72,13 +74,29 @@ def save(name: str, df: pd.DataFrame, target: str, class_values: list, class_nam
           f"features {len(feature_labels):2d}  test classes {shares}")
 
 
-def strip_strings(df: pd.DataFrame) -> pd.DataFrame:
+def read_arff(path):
+    """Read an ARFF file from OpenML: column names from the @attribute lines, values after @data."""
+    lines = Path(path).read_text().splitlines()
+    names = []
+    data_start = None
+    for i, line in enumerate(lines):
+        if line.lower().startswith("@attribute"):
+            names.append(line.split()[1].strip("'"))
+        if line.lower().startswith("@data"):
+            data_start = i + 1
+            break
+    data = "\n".join(lines[data_start:])
+    return pd.read_csv(io.StringIO(data), names=names, na_values="?")
+
+
+def strip_strings(df):
     for column in df.select_dtypes(include="object"):
         df[column] = df[column].str.strip()
     return df
 
 
-def mapped(series: pd.Series, mapping: dict) -> pd.Series:
+def mapped(series, mapping):
+    """Replace codes by readable labels; stops if a code has no label."""
     out = series.map(mapping)
     unmapped = series[out.isna() & series.notna()].unique()
     if len(unmapped):
@@ -87,7 +105,7 @@ def mapped(series: pd.Series, mapping: dict) -> pd.Series:
 
 
 # --------------------------------------------------------------------- datasets
-def adult() -> None:
+def adult():
     columns = ["age", "workclass", "fnlwgt", "education", "education_num", "marital_status", "occupation",
                "relationship", "race", "sex", "capital_gain", "capital_loss", "hours_per_week",
                "native_country", "income"]
@@ -109,7 +127,7 @@ def adult() -> None:
          categorical, labels, test=test)
 
 
-def bank() -> None:
+def bank():
     df = pd.read_csv(RAW / "bank" / "bank-full.csv", sep=";")
     categorical = ["job", "marital", "education", "default", "housing", "loan", "contact", "month", "poutcome"]
     labels = {"age": "age", "job": "job", "marital": "marital status", "education": "education",
@@ -156,7 +174,7 @@ GERMAN_CODES = {
 }
 
 
-def german() -> None:
+def german():
     columns = ["checking_account", "duration_months", "credit_history", "purpose", "credit_amount", "savings",
                "employment_since", "installment_rate", "personal_status_sex", "other_debtors",
                "residence_since", "property", "age", "other_installment_plans", "housing", "existing_credits",
@@ -180,7 +198,7 @@ def german() -> None:
          list(GERMAN_CODES), labels)
 
 
-def car() -> None:
+def car():
     columns = ["buying", "maint", "doors", "persons", "lug_boot", "safety", "class"]
     df = pd.read_csv(RAW / "car" / "car.data", names=columns, dtype=str)
     level = {"vhigh": "very high", "high": "high", "med": "medium", "low": "low"}
@@ -195,7 +213,7 @@ def car() -> None:
          "How acceptable is this car to a buyer?", "A car model was evaluated.", columns[:-1], labels)
 
 
-def blood() -> None:
+def blood():
     df = pd.read_csv(RAW / "blood" / "transfusion.data")
     df.columns = ["recency", "frequency", "monetary", "time", "donated"]
     labels = {"recency": "months since the last donation", "frequency": "total number of donations",
@@ -205,20 +223,24 @@ def blood() -> None:
          "A donor of the Blood Transfusion Service Center in Hsin-Chu City, Taiwan.", [], labels)
 
 
-def telco() -> None:
+def telco():
     df = pd.read_csv(RAW / "telco" / "WA_Fn-UseC_-Telco-Customer-Churn.csv").drop(columns=["customerID"])
     df["TotalCharges"] = pd.to_numeric(df["TotalCharges"].str.strip(), errors="coerce")  # blank for tenure 0
     df["SeniorCitizen"] = mapped(df["SeniorCitizen"], {0: "No", 1: "Yes"})
     numeric = ["tenure", "MonthlyCharges", "TotalCharges"]
     categorical = [c for c in df.columns if c not in numeric + ["Churn"]]
-    labels = {c: re.sub(r"(?<=[a-z])(?=[A-Z])", " ", c).lower() for c in df.columns if c != "Churn"}
+    # CamelCase column names become words, e.g. PaperlessBilling -> "paperless billing".
+    labels = {}
+    for column in df.columns:
+        if column != "Churn":
+            labels[column] = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", column).lower()
     labels.update({"tenure": "tenure in months", "MonthlyCharges": "monthly charges in USD",
                    "TotalCharges": "total charges in USD"})
     save("telco", df, "Churn", ["No", "Yes"], ["will stay with the provider", "will leave the provider"],
          "Will this customer leave the telecom provider?", "A customer of a telecom provider.", categorical, labels)
 
 
-def titanic() -> None:
+def titanic():
     df = pd.read_csv(RAW / "titanic" / "Titanic-Dataset.csv").drop(columns=["PassengerId", "Name", "Ticket"])
     df["Pclass"] = mapped(df["Pclass"], {1: "first", 2: "second", 3: "third"})
     df["Embarked"] = mapped(df["Embarked"], {"C": "Cherbourg", "Q": "Queenstown", "S": "Southampton"})
@@ -230,9 +252,8 @@ def titanic() -> None:
          ["Pclass", "Sex", "Cabin", "Embarked"], labels)
 
 
-def diabetes() -> None:
-    from sklearn.datasets import fetch_openml
-    df = fetch_openml(data_id=37, as_frame=True, data_home=RAW / "openml", parser="auto").frame
+def diabetes():
+    df = read_arff(RAW / "diabetes" / "dataset_37_diabetes.arff")
     df["class"] = df["class"].astype(str)
     for column in ["plas", "pres", "skin", "insu", "mass"]:  # 0 is physiologically impossible
         df[column] = df[column].astype(float).replace(0.0, np.nan)
@@ -246,9 +267,23 @@ def diabetes() -> None:
          notes="Zeros in plas, pres, skin, insu and mass are treated as missing values.")
 
 
-def california() -> None:
-    from sklearn.datasets import fetch_california_housing
-    df = fetch_california_housing(as_frame=True, data_home=RAW / "openml").frame
+def california():
+    # cal_housing.data has no header; the column order is given in cal_housing.domain.
+    columns = ["longitude", "latitude", "housingMedianAge", "totalRooms", "totalBedrooms", "population",
+               "households", "medianIncome", "medianHouseValue"]
+    raw = pd.read_csv(RAW / "california" / "cal_housing.data", names=columns)
+    # The usual features of this dataset (as in scikit-learn): totals become averages per household.
+    df = pd.DataFrame({
+        "MedInc": raw.medianIncome,
+        "HouseAge": raw.housingMedianAge,
+        "AveRooms": raw.totalRooms / raw.households,
+        "AveBedrms": raw.totalBedrooms / raw.households,
+        "Population": raw.population,
+        "AveOccup": raw.population / raw.households,
+        "Latitude": raw.latitude,
+        "Longitude": raw.longitude,
+        "MedHouseVal": raw.medianHouseValue / 100000.0,  # in units of $100,000
+    })
     threshold = float(df["MedHouseVal"].median())
     df["above_median"] = (df["MedHouseVal"] > threshold).astype(int)
     df = df.drop(columns=["MedHouseVal"])
@@ -264,12 +299,14 @@ def california() -> None:
          notes=f"Binary target: median house value above the dataset median ({dollars}).")
 
 
-def breast() -> None:
+def breast():
     from sklearn.datasets import load_breast_cancer
     data = load_breast_cancer(as_frame=True)
     df = data.frame.copy()
     df["diagnosis"] = np.where(df.pop("target") == 0, "malignant", "benign")
-    labels = {c: c for c in data.feature_names}
+    labels = {}
+    for column in data.feature_names:  # the names are already readable, e.g. "mean radius"
+        labels[column] = column
     save("breast", df, "diagnosis", ["benign", "malignant"], ["benign", "malignant"],
          "Is this breast mass malignant or benign?",
          "Measurements of cell nuclei from a digitised image of a fine needle aspirate of a breast mass.",
@@ -279,19 +316,25 @@ def breast() -> None:
 PIECES = {0: "rat", 4: "panther", 5: "tiger", 6: "lion", 7: "elephant"}
 
 
-def jungle() -> None:
-    from sklearn.datasets import fetch_openml
-    df = fetch_openml(data_id=41027, as_frame=True, data_home=RAW / "openml", parser="auto").frame
+def describe_piece(side, row):
+    """E.g. "White has a lion on file 3, rank 5." (files and ranks are counted from 1)."""
+    piece = PIECES[int(row[f"{side}_strength"])]
+    file = int(row[f"{side}_file"]) + 1
+    rank = int(row[f"{side}_rank"]) + 1
+    return f"{side.capitalize()} has a {piece} on file {file}, rank {rank}."
+
+
+def jungle():
+    df = read_arff(RAW / "jungle" / "jungle_chess_2pcs_raw_endgame_complete.arff")
     df["class"] = df["class"].astype(str)
     df.columns = [c.replace("_piece0", "") for c in df.columns]
 
-    def describe(side: str, row) -> str:
-        piece = PIECES[int(row[f"{side}_strength"])]
-        return f"{side.capitalize()} has a {piece} on file {int(row[f'{side}_file']) + 1}, rank {int(row[f'{side}_rank']) + 1}."
-
     # Strength codes mean nothing in text, so the TDM gets a hand-written description.
     intro = "An endgame of Jungle chess (Dou Shou Qi) on the 7x9 board with one piece per side."
-    df["text"] = [f"{intro} {describe('white', r)} {describe('black', r)}" for _, r in df.iterrows()]
+    texts = []
+    for _, row in df.iterrows():
+        texts.append(f"{intro} {describe_piece('white', row)} {describe_piece('black', row)}")
+    df["text"] = texts
     labels = {"white_strength": "white piece strength", "white_file": "white piece file",
               "white_rank": "white piece rank", "black_strength": "black piece strength",
               "black_file": "black piece file", "black_rank": "black piece rank"}
@@ -302,10 +345,42 @@ def jungle() -> None:
                "strength codes 0/4/5/6/7 = rat/panther/tiger/lion/elephant.")
 
 
-BUILDERS = {f.__name__: f for f in (adult, bank, german, car, blood, telco, titanic, diabetes, california,
-                                     breast, jungle)}
+HEART_CODES = {
+    "Sex": {"M": "male", "F": "female"},
+    "ChestPainType": {"TA": "typical angina", "ATA": "atypical angina", "NAP": "non-anginal pain",
+                      "ASY": "asymptomatic"},
+    "FastingBS": {0: "no", 1: "yes"},
+    "RestingECG": {"Normal": "normal", "ST": "ST-T wave abnormality", "LVH": "left ventricular hypertrophy"},
+    "ExerciseAngina": {"N": "no", "Y": "yes"},
+    "ST_Slope": {"Up": "upsloping", "Flat": "flat", "Down": "downsloping"},
+}
+
+
+def heart():
+    df = pd.read_csv(RAW / "heart" / "heart.csv")
+    for column in ("RestingBP", "Cholesterol"):  # 0 is physiologically impossible
+        df[column] = df[column].astype(float).replace(0.0, np.nan)
+    for column, codes in HEART_CODES.items():
+        df[column] = mapped(df[column], codes)
+    labels = {"Age": "age in years", "Sex": "sex", "ChestPainType": "chest pain type",
+              "RestingBP": "resting blood pressure in mm Hg", "Cholesterol": "serum cholesterol in mg/dl",
+              "FastingBS": "fasting blood sugar above 120 mg/dl",
+              "RestingECG": "resting electrocardiogram result", "MaxHR": "maximum heart rate achieved",
+              "ExerciseAngina": "exercise-induced angina",
+              "Oldpeak": "ST depression induced by exercise relative to rest",
+              "ST_Slope": "slope of the peak exercise ST segment"}
+    save("heart", df, "HeartDisease", [0, 1], ["no heart disease", "heart disease"],
+         "Does this patient have heart disease?", "A patient was examined for cardiovascular disease.",
+         list(HEART_CODES), labels)
+
+
+BUILDERS = {"adult": adult, "bank": bank, "german": german, "car": car, "blood": blood, "telco": telco,
+            "titanic": titanic, "diabetes": diabetes, "california": california, "breast": breast,
+            "jungle": jungle, "heart": heart}
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(BUILDERS)
+    names = sys.argv[1:]
+    if not names:
+        names = list(BUILDERS)
     for name in names:
         BUILDERS[name]()

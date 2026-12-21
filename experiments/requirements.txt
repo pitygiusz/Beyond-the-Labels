@@ -7,4 +7,3 @@ lightgbm==4.6.0
 tabpfn==10.3.0
 requests
 python-dotenv
-pyarrow  # only for .parquet inputs

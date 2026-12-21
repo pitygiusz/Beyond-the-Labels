@@ -10,11 +10,25 @@ import pandas as pd
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPERIMENTS))
 
-from btl import (BasalClient, ConfidenceCascade, ExperimentConfig, ExperimentRunner, PrecomputedTDM,  # noqa: E402
-                 RowSerializer, TabularDataset, WeightedAveraging, allocate_counts, draw_few_shot_split,
+from btl import (ExperimentConfig, ExperimentRunner, TabularDataset, allocate_counts,  # noqa: E402
+                 draw_few_shot_split, serialize_row,
                  evaluate, make_folds)
 
+from btl.ensembles import choose_value, combine  # noqa: E402
+
 SMALL = ExperimentConfig(standalone_models=("logreg", "rf", "lightgbm"), ensemble_models=("lightgbm",))
+
+
+class PrecomputedTDM:
+    """Fake TDM: probabilities[dataset_name]["train" or "test"] is an (n_rows, K) array."""
+
+    def __init__(self, probabilities, name="basal"):
+        self.probabilities = probabilities
+        self.name = name
+
+    def scores(self, dataset, split, positions):
+        p = np.asarray(self.probabilities[dataset.name][split], dtype=float)[positions]
+        return p, np.zeros(len(p))
 
 
 def synthetic(name: str, n_classes: int = 2, n: int = 600, seed: int = 0):
@@ -48,16 +62,17 @@ def test_allocation_follows_proportions_with_minimum():
 
 def test_split_is_nested_stratified_and_skips_infeasible_budgets():
     y = np.repeat([0, 1, 2], [500, 300, 200])
-    split = draw_few_shot_split(y, seed=1, pool_size=128, budgets=(8, 16, 32, 64), min_per_class=4)
-    assert split.infeasible_budgets == (8,)  # 3 classes x 4 rows > 8
-    assert len(split.pool) == 128 and len(set(split.pool)) == 128
+    pool, subsets, infeasible = draw_few_shot_split(y, seed=1, pool_size=128, budgets=(8, 16, 32, 64),
+                                                    min_per_class=4)
+    assert infeasible == [8]  # 3 classes x 4 rows > 8
+    assert len(pool) == 128 and len(set(pool)) == 128
     for small, large in [(16, 32), (32, 64)]:
-        assert set(split.subsets[small]) <= set(split.subsets[large])
-    for budget, idx in split.subsets.items():
+        assert set(subsets[small]) <= set(subsets[large])
+    for budget, idx in subsets.items():
         assert len(idx) == budget and np.bincount(y[idx]).min() >= 4
-        assert set(idx) <= set(split.pool)
-    again = draw_few_shot_split(y, seed=1, pool_size=128, budgets=(16,), min_per_class=4)
-    assert np.array_equal(again.subsets[16], split.subsets[16])
+        assert set(idx) <= set(pool)
+    _, again, _ = draw_few_shot_split(y, seed=1, pool_size=128, budgets=(16,), min_per_class=4)
+    assert np.array_equal(again[16], subsets[16])
 
 
 def test_folds_cover_each_row_once():
@@ -70,10 +85,11 @@ def test_folds_cover_each_row_once():
 def test_tuning_tie_breaks_towards_fewer_tdm_calls():
     y = np.array([0, 1, 1, 0])
     p = np.array([[0.8, 0.2], [0.3, 0.7], [0.2, 0.8], [0.6, 0.4]])
-    avg = WeightedAveraging().fit(y, p, p.copy())  # identical models: every weight ties
-    assert avg.weight_ == 0.0
-    cascade = ConfidenceCascade().fit(y, p, p.copy())
-    assert cascade.threshold_ == 0.5 and cascade.predict(p, p).tdm_call_rate == 0.0
+    weight, _ = choose_value("weighted_avg", (0.0, 0.25, 0.5, 0.75, 1.0), y, p, p.copy())  # every weight ties
+    assert weight == 0.0
+    threshold, _ = choose_value("cascade", (0.5, 0.6, 0.7, 0.8, 0.9, 1.0), y, p, p.copy())
+    _, tdm_used = combine("cascade", p, p, threshold)
+    assert threshold == 0.5 and not tdm_used.any()
 
 
 def test_calibrator_fixes_shifted_tdm():
@@ -110,7 +126,7 @@ def test_metrics():
 
 
 def test_serializer_omits_missing_values():
-    text = RowSerializer({"age": "age in years"})({"age": 63.0, "chol": np.nan, "sex": "male", "x": " "})
+    text = serialize_row({"age": 63.0, "chol": np.nan, "sex": "male", "x": " "}, {"age": "age in years"})
     assert text == "The age in years is 63. The sex is male."
 
 
@@ -167,18 +183,6 @@ def test_pipeline_with_tabpfn():
     results = ExperimentRunner(config, tdm=PrecomputedTDM({"toy_tabpfn": p})).run([ds])
     assert len(results) == 2 + 1 + 7
     assert results[["log_loss", "brier", "balanced_accuracy"]].notna().all().all()
-
-
-def test_client_reads_notebook_cache_offline():
-    cache = EXPERIMENTS / "basal_iris_cache"
-    if not cache.is_dir():
-        return
-    client = BasalClient(cache_dir=cache, offline=True)
-    state = ("A single iris flower was measured. sepal length (cm) = 5.1; sepal width (cm) = 3.8; "
-             "petal length (cm) = 1.6; petal width (cm) = 0.2.")
-    result = client.decide(state, "Which iris species is most likely given these measurements?",
-                           ["setosa", "versicolor", "virginica"])
-    assert result.cache_hit and np.isclose(result.probabilities[0], 0.716704785823822)
 
 
 if __name__ == "__main__":

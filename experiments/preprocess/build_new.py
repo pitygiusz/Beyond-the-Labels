@@ -1,9 +1,9 @@
 """Build data/processed/<name>/ for twelve datasets first published after Jev 1.13 (17 September 2026).
 
-    python preprocess/build_new.py                 # download missing raw files, build all
+    python preprocess/build_new.py                 # all datasets
     python preprocess/build_new.py tokyo steam     # selected ones
 
-Raw files come from Kaggle (no login needed) at a fixed version, into data/raw/<name>/.
+Raw files come from Kaggle, at a fixed version (see preprocess/download.py), in data/raw/<name>/.
 Tasks, features and splits were fixed before Jev was run on any of these datasets.
 
 Group A, labels not known before Jev 1.13 was released:
@@ -15,51 +15,26 @@ Shared rules are those of build.py: identifiers dropped, readable labels, strati
 split with seed 2026, test sets cut to 2,000 rows. Columns that reveal the target are dropped;
 the reason is given next to each dataset. `recalls` is split by date instead.
 """
-from __future__ import annotations
-
-import io
 import sys
-import urllib.request
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+# build.py is in the same folder; this also works when the file is run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 from build import mapped, save  # noqa: E402
 
 JEV_RELEASE = "2026-09-17"
-KAGGLE = "https://www.kaggle.com/api/v1/datasets/download/{}?datasetVersionNumber={}"
-SOURCES = {
-    "brazil": ("pedrozampier/brazil-elections-2026-clean-tse-data", 15),
-    "steam": ("josehzz/steam-games-jan2024-nov2026-with-ai-tags", 1),
-    "football": ("nazarini/2026-global-multi-sport-results-odds-and-tv-rights", 1),
-    "stackoverflow": ("kaitoland/stack-overflow-2026-developer-trust-in-ai", 2),
-    "recalls": ("puneetgani/openfda-drug-and-device-recalls-enforcement-report", 1),
-    "tokyo": ("anindyo237/tokyo-apartment-rental-prices-2026", 13),
-    "pakwheels": ("danishjmeo/pakistan-used-cars-dataset-prices-and-specs-2026", 1),
-    "smartphone": ("ismrahik/smartphone-addiction-in-adolescents-survey-data", 1),
-    "yrbs": ("kavyadhyani/teen-mental-health-social-media-cdc-yrbs-2025", 2),
-    "gplay": ("fliarbi/google-play-apps-2026", 2),
-    "nhanes": ("cavgarcia/new-stroke-prediction-dataset-nhanes-survey-data", 4),
-    "gbroads": ("zehrakamaci/great-britain-road-accidents-2021-2025", 2),
-}
 
 
-def raw(name: str, filename: str) -> Path:
-    """Path of a raw file; downloads the dataset on first use."""
-    folder = build.RAW / name
-    if not folder.is_dir():
-        slug, version = SOURCES[name]
-        with urllib.request.urlopen(KAGGLE.format(slug, version), timeout=600) as response:
-            archive = zipfile.ZipFile(io.BytesIO(response.read()))
-        archive.extractall(folder)
-    return next(folder.rglob(filename))
+def raw(name, filename):
+    """Path of a raw file in data/raw/<name>/ (filename can be a pattern like "*.csv")."""
+    return next((build.RAW / name).rglob(filename))
 
 
-def yes_no(series: pd.Series) -> pd.Series:
+def yes_no(series):
     return series.astype(float).map({1.0: "yes", 0.0: "no"})
 
 
@@ -71,7 +46,7 @@ STATES = dict(AC="Acre", AL="Alagoas", AM="Amazonas", AP="Amapá", BA="Bahia", C
               RS="Rio Grande do Sul", SC="Santa Catarina", SE="Sergipe", SP="São Paulo", TO="Tocantins")
 
 
-def brazil() -> None:
+def brazil():
     # Votes and names are not used. The number of earlier candidacies is left out because the source
     # counts the 2026 candidacy for some candidates and not for others.
     df = pd.read_csv(raw("brazil", "candidaturas_limpas.csv"), low_memory=False)
@@ -109,7 +84,7 @@ def brazil() -> None:
          notes="First round, 4 October 2026. Only candidates with valid votes.")
 
 
-def steam() -> None:
+def steam():
     # Review scores are outcomes. Game titles are left out. Tags are in the source's order.
     df = pd.read_csv(raw("steam", "*.csv"), low_memory=False)
     df = df[(df.release_date > JEV_RELEASE) & (df.release_date <= "2026-10-15")].reset_index(drop=True)
@@ -117,15 +92,25 @@ def steam() -> None:
     common = tags.explode().value_counts().drop("", errors="ignore").head(40).index
     out = pd.DataFrame({"price": df.base_price_usd, "ai_disclosed": yes_no(df.has_ai_disclosure),
                         "mature": yes_no(df.mature_content)})
+    # One 0/1 column for each of the 40 most frequent tags.
     for tag in common:
-        out[f"tag: {tag}"] = [int(tag in t) for t in tags]
-    out["text"] = [
-        f"A game was released on Steam in autumn 2026. The price is {price:g} USD. The store tags are "
-        f"{', '.join(t) if t != [''] else 'not given'}. The developer discloses use of generative AI: {ai}. "
-        f"Mature content: {mature}."
-        for price, t, ai, mature in zip(out.price, tags, out.ai_disclosed, out.mature)]
+        out[f"tag: {tag}"] = [int(tag in game_tags) for game_tags in tags]
+
+    # The TDM gets the full list of tags in one sentence.
+    texts = []
+    for i in range(len(out)):
+        if tags[i] == [""]:
+            tag_text = "not given"
+        else:
+            tag_text = ", ".join(tags[i])
+        texts.append(f"A game was released on Steam in autumn 2026. The price is {out.price[i]:g} USD. "
+                     f"The store tags are {tag_text}. The developer discloses use of generative AI: "
+                     f"{out.ai_disclosed[i]}. Mature content: {out.mature[i]}.")
+    out["text"] = texts
     out["popular"] = (df.review_count >= 10).astype(int)
-    labels = {c: c for c in out.columns.drop(["text", "popular"])}
+    labels = {}
+    for column in out.columns.drop(["text", "popular"]):
+        labels[column] = column
     save("steam", out, "popular", [0, 1], ["fewer than 10 user reviews", "at least 10 user reviews"],
          "How many user reviews did this game receive within about a month of its release?", "",
          ["ai_disclosed", "mature"], labels, text_column="text",
@@ -133,7 +118,7 @@ def steam() -> None:
                "Tabular models get the 40 most frequent tags as 0/1 columns, the TDM gets the tag list.")
 
 
-def football() -> None:
+def football():
     # Scores are outcomes; implied probabilities repeat the odds.
     df = pd.read_csv(raw("football", "*.csv"), low_memory=False)
     df = df[(df.sport == "soccer") & (df.kickoff_utc > "2026-09-18") & df.outcome.isin(["H", "D", "A"])]
@@ -150,13 +135,13 @@ def football() -> None:
          notes="Matches from 18 September to 9 December 2026.")
 
 
-def stackoverflow() -> None:
+def stackoverflow():
     # Other opinions about AI (sentiment, usefulness, satisfaction, complex tasks) are left out:
     # they are close to the target question.
     df = pd.read_csv(raw("stackoverflow", "ai_trust_ml.csv"), low_memory=False)
     codes = pd.read_csv(raw("stackoverflow", "answer_codes.csv"))
 
-    def decode(column: str) -> pd.Series:
+    def decode(column):
         table = codes[codes.code_column == column].set_index("code").label
         return df[column].map(table)
 
@@ -185,7 +170,7 @@ def stackoverflow() -> None:
          notes="Responses were published on 13 October 2026.")
 
 
-def recalls() -> None:
+def recalls():
     # One recall event often has dozens of nearly identical product rows, so one row per event is kept.
     # Test: classified after the Jev release. Train: classified earlier in 2026.
     df = pd.read_csv(raw("recalls", "*.csv"), low_memory=False)
@@ -194,7 +179,7 @@ def recalls() -> None:
     df = df[df.center_classification_date >= "2026-01-01"].sort_values(["center_classification_date", "recall_number"])
     df = df.drop_duplicates("event_id")
 
-    def short(text: pd.Series) -> pd.Series:
+    def short(text):
         return text.str.replace(r"\s+", " ", regex=True).str.strip().str.slice(0, 400)
 
     out = pd.DataFrame({
@@ -215,12 +200,13 @@ def recalls() -> None:
 
 
 # --------------------------------------------------------------- group B
-def above_median(values: pd.Series) -> tuple[pd.Series, float]:
+def above_median(values):
+    """1 if the value is above the median, else 0; also returns the median."""
     threshold = float(values.median())
     return (values > threshold).astype(int), threshold
 
 
-def tokyo() -> None:
+def tokyo():
     # Deposit and key money are multiples of the rent.
     df = pd.read_csv(raw("tokyo", "*.csv"))
     columns = {"Layout": "layout", "Property_Type": "property type", "Ward": "ward or city",
@@ -229,13 +215,14 @@ def tokyo() -> None:
                "Floor": "floor", "Total_Floors": "number of floors in the building"}
     df = df.drop_duplicates([*columns, "Monthly_Rent_JPY"])
     out = df[list(columns)].copy()
-    out["high_rent"], t = above_median(df.Monthly_Rent_JPY)
+    target, t = above_median(df.Monthly_Rent_JPY)
+    out["high_rent"] = target
     save("tokyo", out, "high_rent", [0, 1], [f"at most {t:,.0f} yen per month", f"more than {t:,.0f} yen per month"],
          "What is the monthly rent of this home?", "A home for rent in the Tokyo area in 2026.",
          ["Layout", "Property_Type", "Ward"], columns, notes="Binary target: rent above the dataset median.")
 
 
-def pakwheels() -> None:
+def pakwheels():
     # The title and variant repeat the model and year. Values flagged as implausible become missing.
     df = pd.read_csv(raw("pakwheels", "*.csv"))
     df["mileage_km"] = df.mileage_km.mask(df.mileage_flag.notna())
@@ -244,7 +231,8 @@ def pakwheels() -> None:
                "fuel_type": "fuel", "transmission": "transmission", "engine_cc": "engine size in cc", "city": "city"}
     df = df.drop_duplicates([*columns, "price_pkr"])
     out = df[list(columns)].copy()
-    out["expensive"], t = above_median(df.price_pkr)
+    target, t = above_median(df.price_pkr)
+    out["expensive"] = target
     save("pakwheels", out, "expensive", [0, 1],
          [f"at most {t:,.0f} Pakistani rupees", f"more than {t:,.0f} Pakistani rupees"],
          "What is the asking price of this car?", "A used car offered for sale in Pakistan in September 2026.",
@@ -252,7 +240,7 @@ def pakwheels() -> None:
          notes="Binary target: price above the dataset median.")
 
 
-def smartphone() -> None:
+def smartphone():
     # Target: mean of items q10-q20. Items on consequences of use (q21-q35) are left out: they
     # measure nearly the same thing as the addiction scale.
     df = pd.read_csv(raw("smartphone", "smartphone_addiction_survey.csv"))
@@ -267,7 +255,8 @@ def smartphone() -> None:
                                                               3: "3-4 nights per week", 4: "every night"})
     for item in items:
         out[item] = mapped(df[item], agree)
-    out["high_score"], t = above_median(df.score_sas)
+    target, t = above_median(df.score_sas)
+    out["high_score"] = target
     labels = {"age": "age in years", "gender": "gender", "residence": "area of residence",
               "first_phone_age": "age at the first own phone",
               "avg_daily_use_code": "daily phone use on a scale from 1 (least) to 5 (most)",
@@ -280,11 +269,11 @@ def smartphone() -> None:
          notes=f"Target: mean of 11 addiction items (1-6) above the median ({t:.2f}).")
 
 
-def yrbs() -> None:
+def yrbs():
     # Questions on suicide, self-harm and mental health are left out: they are close to the target.
     df = pd.read_csv(raw("yrbs", "yrbs_2025.csv"), low_memory=False).dropna(subset=["sad_or_hopeless"])
 
-    def first_number(column: str) -> pd.Series:
+    def first_number(column):
         return df[column].str.extract(r"(\d+)")[0].astype(float)
 
     out = pd.DataFrame({
@@ -311,7 +300,7 @@ def yrbs() -> None:
          [c for c in labels if c not in numeric], labels)
 
 
-def gplay() -> None:
+def gplay():
     # Ratings and reviews are outcomes. Days on the market are known at collection time.
     df = pd.read_csv(raw("gplay", "*.csv"), low_memory=False)
     df = df[df.released.fillna("").str.startswith("2026")]
@@ -329,7 +318,7 @@ def gplay() -> None:
          ["genre", "is_game", "ads", "iap", "content_rating"], labels)
 
 
-def nhanes() -> None:
+def nhanes():
     # Borderline diabetes is excluded. Heart attack and heart failure have identical counts in the
     # source, which suggests a copying error, so neither is used. BMI category repeats BMI.
     df = pd.read_csv(raw("nhanes", "*.csv"))
@@ -354,7 +343,7 @@ def nhanes() -> None:
          [c for c in labels if c not in numeric], labels)
 
 
-def gbroads() -> None:
+def gbroads():
     # Casualty counts by severity are the target itself.
     df = pd.read_csv(raw("gbroads", "*.csv"), low_memory=False)
     df = df[df.year == 2025].reset_index(drop=True)
@@ -377,9 +366,13 @@ def gbroads() -> None:
          categorical, labels)
 
 
-BUILDERS = {f.__name__: f for f in (brazil, steam, football, stackoverflow, recalls, tokyo, pakwheels, smartphone,
-                                     yrbs, gplay, nhanes, gbroads)}
+BUILDERS = {"brazil": brazil, "steam": steam, "football": football, "stackoverflow": stackoverflow,
+            "recalls": recalls, "tokyo": tokyo, "pakwheels": pakwheels, "smartphone": smartphone, "yrbs": yrbs,
+            "gplay": gplay, "nhanes": nhanes, "gbroads": gbroads}
 
 if __name__ == "__main__":
-    for dataset in sys.argv[1:] or list(BUILDERS):
-        BUILDERS[dataset]()
+    names = sys.argv[1:]
+    if not names:
+        names = list(BUILDERS)
+    for name in names:
+        BUILDERS[name]()

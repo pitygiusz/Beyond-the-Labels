@@ -13,11 +13,8 @@ values that occur in the dataset. A model that memorised the rows should be almo
 always right; a random forest trained on the training rows shows how far the
 relations between the features alone lead (chance is 25 %).
 
-    python contamination_check.py --datasets heart --tdm-model google/gemini-decision-2 --recall \\
-        --out results/contamination_heart_gemini.csv
+    python contamination_check.py --datasets heart --recall --out results/contamination_heart_jev.csv
 """
-from __future__ import annotations
-
 import argparse
 import logging
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +25,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import roc_auc_score
 
-from btl import TDM_CLIENTS, DecisionTDM, RowSerializer, TabularDataset, load_api_key
+from btl import TDM_SETTINGS, DecisionClient, DecisionTDM, TabularDataset, format_value, load_api_key, serialize_row
 from btl.metrics import evaluate
 
 HERE = Path(__file__).resolve().parent
@@ -47,7 +44,8 @@ JITTER = {
 RECALL = {"heart": ["Cholesterol", "MaxHR"]}
 
 
-def jitter_frame(X: pd.DataFrame, spec: dict[str, str], rng: np.random.Generator) -> pd.DataFrame:
+def jitter_frame(X, spec, rng):
+    """Small random changes to the continuous columns in spec; the meaning of the row stays the same."""
     X = X.copy()
     n = len(X)
     for column, kind in spec.items():
@@ -68,21 +66,28 @@ def jitter_frame(X: pd.DataFrame, spec: dict[str, str], rng: np.random.Generator
     return X
 
 
-def shuffled_texts(ds: TabularDataset, X: pd.DataFrame, rng: np.random.Generator) -> list[str]:
-    serializer = RowSerializer(ds.feature_labels, ds.context)
+def shuffled_texts(ds, X, rng):
+    """The rows as text, with the features in a random order."""
     texts = []
     for row in X.to_dict(orient="records"):
-        items = list(row.items())
-        order = rng.permutation(len(items))
-        texts.append(serializer({k: v for k, v in (items[i] for i in order)}))
+        names = list(row)
+        order = rng.permutation(len(names))
+        shuffled = {}
+        for i in order:
+            shuffled[names[i]] = row[names[i]]
+        texts.append(serialize_row(shuffled, ds.feature_labels, ds.context))
     return texts
 
 
-def summarise(name: str, variant: str, y: np.ndarray, base: np.ndarray, other: np.ndarray,
-              rng: np.random.Generator, n_boot: int = 2000) -> dict:
-    m_base, m_other = evaluate(y, base), evaluate(y, other)
+def summarise(name, variant, y, base, other, rng, n_boot=2000):
+    """Compare the original answers with the changed ones; bootstrap interval for the change in log loss."""
+    m_base = evaluate(y, base)
+    m_other = evaluate(y, other)
     idx = np.arange(len(y))
-    ll = lambda p, i: -np.mean(np.log(np.clip(p[i, y[i]], 1e-15, 1)))
+
+    def ll(p, i):
+        return -np.mean(np.log(np.clip(p[i, y[i]], 1e-15, 1)))
+
     diffs = []
     for _ in range(n_boot):
         i = rng.choice(idx, size=len(idx))
@@ -97,55 +102,72 @@ def summarise(name: str, variant: str, y: np.ndarray, base: np.ndarray, other: n
         "mean_abs_dp": float(np.mean(np.abs(base[:, 1] - other[:, 1]))),
     }
     if base.shape[1] == 2:
-        row["auc_orig"], row["auc_new"] = roc_auc_score(y, base[:, 1]), roc_auc_score(y, other[:, 1])
+        row["auc_orig"] = roc_auc_score(y, base[:, 1])
+        row["auc_new"] = roc_auc_score(y, other[:, 1])
     return row
 
 
-def recall_test(ds: TabularDataset, column: str, client, rng: np.random.Generator, max_workers: int) -> dict:
+def recall_test(ds, column, client, rng, max_workers):
     """Accuracy in finding the true value of a hidden feature among four values from the dataset."""
     rows = ds.X_test[ds.X_test[column].notna()]
+    truth = rows[column].to_numpy(float)
     pool = np.unique(ds.X_train[column].dropna().to_numpy(float))
     marginal = ds.X_train[column].dropna().to_numpy(float)
+
+    # Four options per row: the true value and three wrong values, drawn with their natural frequency.
     options = []
-    for true in rows[column].to_numpy(float):
-        wrong: list[float] = []
-        while len(wrong) < min(3, len(pool) - 1):  # drawn with their natural frequency
+    for true in truth:
+        wrong = []
+        while len(wrong) < min(3, len(pool) - 1):
             value = float(rng.choice(marginal))
             if value != true and value not in wrong:
                 wrong.append(value)
         options.append(rng.permutation([true, *wrong]))
+
+    # The rows as text, without the hidden column.
     label = ds.feature_labels.get(column, column)
-    serializer = RowSerializer(ds.feature_labels, ds.context)
-    texts = [serializer(r) for r in rows.drop(columns=column).to_dict(orient="records")]
+    texts = []
+    for row in rows.drop(columns=column).to_dict(orient="records"):
+        texts.append(serialize_row(row, ds.feature_labels, ds.context))
 
     def ask(item):
         text, opts = item
-        names = [f"{label}: {RowSerializer.format_value(v)}" for v in opts]
-        return client.decide(text, f"Which {label} was recorded for this patient?", names).probabilities
+        names = [f"{label}: {format_value(v)}" for v in opts]
+        probabilities, _, _ = client.decide(text, f"Which {label} was recorded for this patient?", names)
+        return probabilities
 
     with ThreadPoolExecutor(max_workers) as pool_exec:
         probs = list(pool_exec.map(ask, zip(texts, options)))
-    truth = rows[column].to_numpy(float)
-    hits = np.array([o[p.argmax()] == t for o, p, t in zip(options, probs, truth)])
 
+    hits = []
+    p_true = []
+    for opts, p, true in zip(options, probs, truth):
+        hits.append(opts[p.argmax()] == true)
+        p_true.append(p[opts == true][0])
+    hits = np.array(hits)
+
+    # Baseline: a random forest predicts the hidden value from the other features; take the closest option.
     known = ds.X_train[ds.X_train[column].notna()]
     both = pd.get_dummies(pd.concat([known, rows]).drop(columns=column)).fillna(-1).astype(float)
     forest = RandomForestRegressor(500, min_samples_leaf=5, random_state=SEED, n_jobs=4)
-    guess = forest.fit(both.iloc[:len(known)], known[column].astype(float)).predict(both.iloc[len(known):])
-    rf_hits = np.array([o[np.abs(o - g).argmin()] == t for o, g, t in zip(options, guess, truth)])
-    half = 1.96 * np.sqrt(hits.mean() * (1 - hits.mean()) / len(hits))
+    forest.fit(both.iloc[:len(known)], known[column].astype(float))
+    guess = forest.predict(both.iloc[len(known):])
+    rf_hits = []
+    for opts, g, true in zip(options, guess, truth):
+        rf_hits.append(opts[np.abs(opts - g).argmin()] == true)
+    rf_hits = np.array(rf_hits)
+
+    half = 1.96 * np.sqrt(hits.mean() * (1 - hits.mean()) / len(hits))  # 95 % normal interval
     return {"dataset": ds.name, "variant": f"recall:{column}", "n": len(hits), "recall_acc": hits.mean(),
             "recall_ci_low": hits.mean() - half, "recall_ci_high": hits.mean() + half,
-            "recall_mean_p_true": float(np.mean([p[o == t][0] for o, p, t in zip(options, probs, truth)])),
-            "recall_rf_acc": rf_hits.mean()}
+            "recall_mean_p_true": float(np.mean(p_true)), "recall_rf_acc": rf_hits.mean()}
 
 
-def main() -> None:
+def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", type=Path, default=HERE / "data" / "processed")
     parser.add_argument("--datasets", nargs="+", default=["adult", "bank", "titanic"])
-    parser.add_argument("--tdm", choices=sorted(TDM_CLIENTS), default="jev")
-    parser.add_argument("--tdm-model", default=None, help="Override the model id, e.g. google/gemini-decision-2.")
+    parser.add_argument("--tdm", choices=sorted(TDM_SETTINGS), default="jev")
     parser.add_argument("--recall", action="store_true", help="Also run the hidden-value recall test.")
     parser.add_argument("--cache-dir", type=Path, default=HERE / "tdm_cache")
     parser.add_argument("--out", type=Path, default=HERE / "results" / "contamination_check.csv")
@@ -153,22 +175,22 @@ def main() -> None:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    client_cls = TDM_CLIENTS[args.tdm]
-    client = client_cls(api_key=load_api_key(HERE / ".env", client_cls.key_env), cache_dir=args.cache_dir,
-                        **({"model": args.tdm_model} if args.tdm_model else {}))
+    key = load_api_key(HERE / ".env", TDM_SETTINGS[args.tdm]["key_env"])
+    client = DecisionClient(args.tdm, api_key=key, cache_dir=args.cache_dir)
     tdm = DecisionTDM(client, max_workers=args.max_workers)
     rows = []
     for name in args.datasets:
         ds = TabularDataset.from_directory(args.data_dir / name)
         rng = np.random.default_rng(SEED)
         positions = np.arange(len(ds.X_test))
-        base = tdm.scores(ds, "test", positions).probabilities
+        base, _ = tdm.scores(ds, "test", positions)
         jittered = jitter_frame(ds.X_test, JITTER[name], rng)
-        serializer = RowSerializer(ds.feature_labels, ds.context)
-        p_jitter = tdm.score_texts([serializer(r) for r in jittered.to_dict(orient="records")],
-                                   ds.task_instructions, ds.class_names, f"{name}/jitter").probabilities
-        p_shuffle = tdm.score_texts(shuffled_texts(ds, ds.X_test, rng), ds.task_instructions,
-                                    ds.class_names, f"{name}/shuffle").probabilities
+        jittered_texts = []
+        for row in jittered.to_dict(orient="records"):
+            jittered_texts.append(serialize_row(row, ds.feature_labels, ds.context))
+        p_jitter, _ = tdm.score_texts(jittered_texts, ds.task_instructions, ds.class_names, f"{name}/jitter")
+        p_shuffle, _ = tdm.score_texts(shuffled_texts(ds, ds.X_test, rng), ds.task_instructions,
+                                       ds.class_names, f"{name}/shuffle")
         rows.append(summarise(name, "jitter", ds.y_test, base, p_jitter, rng))
         rows.append(summarise(name, "shuffle", ds.y_test, base, p_shuffle, rng))
         if args.recall:

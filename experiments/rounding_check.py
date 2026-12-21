@@ -17,34 +17,53 @@ from prior_control import RESULTS, RUNS, variants
 from report_assets import CALIBRATED, PLANNED, load_all, per_dataset, test_rows
 
 
-def floor(p: np.ndarray) -> np.ndarray:
+def floor(p):
+    """Raise every probability to at least 0.005, then scale the rows to sum to 1 again."""
     p = np.clip(p, 0.005, None)
     return p / p.sum(axis=1, keepdims=True)
 
 
-def main() -> None:
-    rows, zeros = [], {}
+def main():
+    cfg = ExperimentConfig()
+    rows = []
+    zeros = {}  # dataset -> share of test rows where Jev gives some class exactly 0
     for run in RUNS:
         for path in sorted((RESULTS / "predictions" / run).glob("*.npz")):
             name, seed, budget = re.fullmatch(r"(\w+)_seed(\d+)_budget(\d+)", path.stem).groups()
             f = dict(np.load(path))
             zeros[name] = np.mean((f["tdm_test"] == 0).any(axis=1))
-            budget_p, test_p = floor(f["tdm_budget"]), floor(f["tdm_test"])
-            losses = {f"{b}+{m}": v for (b, m), v in variants(f, budget_p, test_p, ExperimentConfig()).items()}
+
+            budget_p = floor(f["tdm_budget"])
+            test_p = floor(f["tdm_test"])
+            losses = {}
+            for (base, method), loss in variants(f, budget_p, test_p, cfg).items():
+                losses[f"{base}+{method}"] = loss
             losses["TDM"] = log_loss(f["y_test"], test_p)
-            rows += [{"budget": int(budget), "dataset": name, "model": m, "loss": v} for m, v in losses.items()]
+            for model, loss in losses.items():
+                rows.append({"budget": int(budget), "dataset": name, "model": model, "loss": loss})
+
+    # The stored results, with the averaging and cascade methods replaced by the floored ones.
     floored = pd.DataFrame(rows).pivot_table(index=["budget", "dataset"], columns="model", values="loss")
     stored = per_dataset(load_all(), "log_loss")
     changed = stored.copy()
     changed[floored.columns] = floored
-    print("Share of test rows with a zero:", {k: round(v, 2) for k, v in zeros.items() if v > 0})
+
+    with_zeros = {}
+    for name, share in zeros.items():
+        if share > 0:
+            with_zeros[name] = round(share, 2)
+    print("Share of test rows with a zero:", with_zeros)
     print("Mean log loss of Jev alone, stored and floored:")
-    print(pd.concat([t["TDM"].groupby("budget").mean() for t in (stored, changed)], axis=1).round(3).to_string())
+    jev_stored = stored["TDM"].groupby("budget").mean()
+    jev_floored = changed["TDM"].groupby("budget").mean()
+    print(pd.concat([jev_stored, jev_floored], axis=1).round(3).to_string())
+
     for family, methods in (("planned", PLANNED), ("calibrated", CALIBRATED)):
-        a, b = test_rows(stored, methods), test_rows(changed, methods)
-        both = a.assign(change_floored=b.change, p_holm_floored=b.p_holm)
-        flips = both[(a.p_holm < 0.05) != (b.p_holm < 0.05)]
-        print(f"\n{family}: {len(flips)} of {len(a)} significance decisions change")
+        stored_tests = test_rows(stored, methods)
+        floored_tests = test_rows(changed, methods)
+        both = stored_tests.assign(change_floored=floored_tests.change, p_holm_floored=floored_tests.p_holm)
+        flips = both[(stored_tests.p_holm < 0.05) != (floored_tests.p_holm < 0.05)]
+        print(f"\n{family}: {len(flips)} of {len(stored_tests)} significance decisions change")
         if len(flips):
             print(flips.round(4).to_string(index=False))
 

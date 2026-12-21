@@ -109,13 +109,13 @@ rows per class" distorts class rates at small budgets.
 
 ## 6. Reproduce
 
-`python reproduce.py` computes the final results from scratch (two API keys, about $0.75, several
-hours). The separate steps, with stored Jev answers:
+`python run_experiments.py` computes the final results on all 24 datasets (two API keys; with
+`--no-cache` about $0.75 and several hours). The separate steps, with stored Jev answers:
 
 ```bash
 cd experiments
-python preprocess/heart.py && python preprocess/build.py && python preprocess/build_new.py
-python run_experiments.py --data-dir data/processed --tdm jev --datasets brazil steam ... --out results/jev_new.csv
+python preprocess/build.py && python preprocess/build_new.py
+python run_experiments.py --datasets brazil steam ... --out results/jev_new.csv
 python derive_results.py      # results/jev_combined.csv (first 12 datasets)
 python prior_control.py       # control with class frequencies
 python rounding_check.py      # sensitivity to rounded zeros

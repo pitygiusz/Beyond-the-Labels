@@ -1,6 +1,4 @@
-"""Preprocessing for the tabular classifiers, fitted on training rows only."""
-from __future__ import annotations
-
+"""Preprocessing for the tabular classifiers, fitted on the training rows only."""
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -11,53 +9,52 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 MISSING_CATEGORY = "__missing__"
 
 
+def category_text(value):
+    """Categories as text; a missing category becomes its own level."""
+    if pd.isna(value):
+        return MISSING_CATEGORY
+    return str(value)
+
+
 class TabularPreprocessor:
-    """One-hot categorical columns; optionally impute and scale numeric columns.
+    """One-hot encodes categories; can impute (median) and scale numbers."""
 
-    Missing categories become their own level. Numeric NaNs are kept when
-    ``impute=False`` (LightGBM and TabPFN handle them natively).
-    """
-
-    def __init__(self, categorical_features: list[str], numeric_features: list[str],
-                 impute: bool = True, scale: bool = False) -> None:
+    def __init__(self, categorical_features, numeric_features, impute=True, scale=False):
         self.categorical_features = list(categorical_features)
         self.numeric_features = list(numeric_features)
         self.impute = impute
         self.scale = scale
 
-    def fit(self, X: pd.DataFrame) -> "TabularPreprocessor":
+    def fit(self, X):
         numeric_steps = []
         if self.impute:
             numeric_steps.append(("impute", SimpleImputer(strategy="median", keep_empty_features=True)))
         if self.scale:
             numeric_steps.append(("scale", StandardScaler()))
+
         transformers = []
         if self.numeric_features:
-            transformers.append(
-                ("num", Pipeline(numeric_steps) if numeric_steps else "passthrough", self.numeric_features)
-            )
+            if numeric_steps:
+                numeric = Pipeline(numeric_steps)
+            else:
+                numeric = "passthrough"  # LightGBM and TabPFN get the numbers as they are
+            transformers.append(("num", numeric, self.numeric_features))
         if self.categorical_features:
-            transformers.append(
-                ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), self.categorical_features)
-            )
+            one_hot = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+            transformers.append(("cat", one_hot, self.categorical_features))
+
         self.transformer_ = ColumnTransformer(transformers, remainder="drop", verbose_feature_names_out=True)
-        self.transformer_.fit(self._prepare(X))
+        self.transformer_.fit(self.prepare(X))
         return self
 
-    def transform(self, X: pd.DataFrame) -> np.ndarray:
-        return np.asarray(self.transformer_.transform(self._prepare(X)), dtype=float)
+    def transform(self, X):
+        return np.asarray(self.transformer_.transform(self.prepare(X)), dtype=float)
 
-    def fit_transform(self, X: pd.DataFrame) -> np.ndarray:
-        return self.fit(X).transform(X)
-
-    @property
-    def feature_names_out(self) -> list[str]:
-        return list(self.transformer_.get_feature_names_out())
-
-    def _prepare(self, X: pd.DataFrame) -> pd.DataFrame:
+    def prepare(self, X):
+        """Numbers as floats and categories as text, the same way at fit and at transform."""
         X = X.copy()
         for column in self.numeric_features:
             X[column] = pd.to_numeric(X[column], errors="coerce").astype(float)
         for column in self.categorical_features:
-            X[column] = X[column].map(lambda v: MISSING_CATEGORY if pd.isna(v) else str(v)).astype(object)
+            X[column] = X[column].map(category_text).astype(object)
         return X
