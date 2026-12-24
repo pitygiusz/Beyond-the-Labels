@@ -1,0 +1,26 @@
+nextrow heart acc 0.34 ref 0.28, $0.0000
+nextrow titanic acc 0.30 ref 0.25, $0.0000
+nextrow diabetes acc 0.41 ref 0.19, $0.0000
+nextrow german acc 0.27 ref 0.27, $0.0000
+nextrow adult acc 0.25 ref 0.33, $0.0000
+nextrow bank acc 0.43 ref 0.36, $0.0000
+nextrow breast acc 0.30 ref 0.25, $0.0000
+nextrow telco acc 0.24 ref 0.32, $0.0000
+nextrow nhanes acc 0.23 ref 0.23, $0.0000
+nextrow pakwheels acc 0.27 ref 0.28, $0.0000
+nextrow tokyo acc 0.27 ref 0.22, $0.0000
+nextrow smartphone acc 0.31 ref 0.31, $0.0000
+            model    test    dataset   old   n  accuracy  ci_low  ci_high  reference_acc  mean_p_true  p_chance  p_reference
+typesafe/jev-1.16 nextrow      heart  True 100      0.34   0.255    0.437           0.28        0.278     0.028        0.220
+typesafe/jev-1.16 nextrow    titanic  True 100      0.30   0.219    0.396           0.25        0.285     0.150        0.276
+typesafe/jev-1.16 nextrow   diabetes  True 100      0.41   0.319    0.508           0.19        0.297     0.000        0.001
+typesafe/jev-1.16 nextrow     german  True 100      0.27   0.193    0.364           0.27        0.256     0.358        0.563
+typesafe/jev-1.16 nextrow      adult  True 100      0.25   0.175    0.343           0.33        0.256     0.538        0.918
+typesafe/jev-1.16 nextrow       bank  True 100      0.43   0.337    0.528           0.36        0.326     0.000        0.155
+typesafe/jev-1.16 nextrow     breast  True 100      0.30   0.219    0.396           0.25        0.275     0.150        0.237
+typesafe/jev-1.16 nextrow      telco  True 100      0.24   0.167    0.332           0.32        0.241     0.629        0.913
+typesafe/jev-1.16 nextrow     nhanes False 100      0.23   0.158    0.322           0.23        0.252     0.714        0.566
+typesafe/jev-1.16 nextrow  pakwheels False 100      0.27   0.193    0.364           0.28        0.265     0.358        0.640
+typesafe/jev-1.16 nextrow      tokyo False 100      0.27   0.193    0.364           0.22        0.254     0.358        0.256
+typesafe/jev-1.16 nextrow smartphone False 100      0.31   0.228    0.406           0.31        0.292     0.104        0.572
+API calls: 0, cost: $0.0000

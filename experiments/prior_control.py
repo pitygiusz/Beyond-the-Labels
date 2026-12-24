@@ -14,9 +14,11 @@ No API calls and no retraining; the script reuses results/predictions/. It first
 same code with the real Jev gives the log loss stored in the result files.
 
     python prior_control.py
+    python prior_control.py --run jev116        # another decision model, see run_other_tdm.py
 """
 from __future__ import annotations
 
+import argparse
 import re
 from pathlib import Path
 
@@ -55,8 +57,13 @@ def variants(f, source_budget: np.ndarray, source_test: np.ndarray, cfg: Experim
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--run", help="Results file and predictions folder of another model (default: Jev 1.13).")
+    run_name = parser.parse_args().run
+    runs = {run_name: f"{run_name}.csv"} if run_name else RUNS
+    tail = f"_{run_name}" if run_name else ""
     cfg, rows, priors = ExperimentConfig(), [], {}
-    for run in RUNS:
+    for run in runs:
         for path in sorted((RESULTS / "predictions" / run).glob("*.npz")):
             name, seed, budget = re.fullmatch(r"(\w+)_seed(\d+)_budget(\d+)", path.stem).groups()
             f = dict(np.load(path))
@@ -76,7 +83,7 @@ def main() -> None:
                              **{s: losses[s][base, method] for s in sources}})
     table = pd.DataFrame(rows)
 
-    stored = pd.concat([pd.read_csv(RESULTS / c) for c in RUNS.values()]).rename(columns={"tabular": "base"})
+    stored = pd.concat([pd.read_csv(RESULTS / c) for c in runs.values()]).rename(columns={"tabular": "base"})
     check = table.merge(stored[KEYS + ["log_loss"]], on=KEYS, how="left", validate="one_to_one")
     gap = (check["jev"] - check["log_loss"]).abs()
     print(f"Check against the stored results: {len(check)} rows, {gap.isna().sum()} missing, "
@@ -84,7 +91,7 @@ def main() -> None:
     if gap.isna().any() or gap.max() > 1e-4:
         print(check.assign(gap=gap).nlargest(10, "gap").to_string())
         raise SystemExit("The stored results are not reproduced.")
-    table.to_csv(RESULTS / "prior_control.csv", index=False)
+    table.to_csv(RESULTS / f"prior_control{tail}.csv", index=False)
 
     mean = table.groupby(["budget", "base", "method", "dataset"])[["alone", "jev", "prior", "uniform"]].mean()
     tests = []
@@ -109,7 +116,7 @@ def main() -> None:
     tests = pd.DataFrame(tests)
     family = [tests["budget"], tests["test"], tests["method"].str.endswith("_cal")]
     tests["p_holm"] = tests.groupby(family)["p"].transform(lambda p: holm(p.to_numpy()))
-    tests.to_csv(RESULTS / "prior_control_tests.csv", index=False)
+    tests.to_csv(RESULTS / f"prior_control_tests{tail}.csv", index=False)
     pd.set_option("display.width", 200, "display.max_rows", 300)
     for base in ("tabpfn", "lightgbm"):
         print(f"\n{base}: Holm within budget, comparison and family (6 tests)")

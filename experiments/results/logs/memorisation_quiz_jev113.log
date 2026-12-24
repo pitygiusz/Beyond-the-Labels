@@ -1,0 +1,22 @@
+quiz heart acc 0.25 ref 0.27, $0.0024
+quiz titanic acc 0.24 ref 0.32, $0.0046
+quiz diabetes acc 0.17 ref 0.17, $0.0071
+quiz german acc 0.28 ref 0.20, $0.0103
+quiz adult acc 0.28 ref 0.28, $0.0130
+quiz bank acc 0.22 ref 0.22, $0.0155
+quiz breast acc 0.20 ref 0.25, $0.0188
+quiz nhanes acc 0.21 ref 0.19, $0.0222
+quiz pakwheels acc 0.24 ref 0.40, $0.0247
+quiz tokyo acc 0.23 ref 0.48, $0.0278
+            model test   dataset   old   n  accuracy  ci_low  ci_high  reference_acc  mean_p_true  p_chance  p_reference
+typesafe/jev-1.13 quiz     heart  True 100      0.25   0.175    0.343           0.27        0.241     0.538        0.671
+typesafe/jev-1.13 quiz   titanic  True 100      0.24   0.167    0.332           0.32        0.257     0.629        0.928
+typesafe/jev-1.13 quiz  diabetes  True 100      0.17   0.109    0.255           0.17        0.221     0.979        0.575
+typesafe/jev-1.13 quiz    german  True 100      0.28   0.201    0.375           0.20        0.254     0.278        0.140
+typesafe/jev-1.13 quiz     adult  True 100      0.28   0.201    0.375           0.28        0.256     0.278        0.559
+typesafe/jev-1.13 quiz      bank  True 100      0.22   0.150    0.311           0.22        0.250     0.789        0.570
+typesafe/jev-1.13 quiz    breast  True 100      0.20   0.133    0.289           0.25        0.238     0.900        0.826
+typesafe/jev-1.13 quiz    nhanes False 100      0.21   0.142    0.300           0.19        0.244     0.851        0.434
+typesafe/jev-1.13 quiz pakwheels False 100      0.24   0.167    0.332           0.40        0.247     0.629        0.995
+typesafe/jev-1.13 quiz     tokyo False 100      0.23   0.158    0.322           0.48        0.252     0.714        1.000
+API calls: 1000, cost: $0.0278

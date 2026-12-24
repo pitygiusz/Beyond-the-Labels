@@ -1,0 +1,209 @@
+Mean log loss over datasets
+                         Jev 1.13                      Jev 1.16                      Gemini Decision 2                     
+budget                        8      16     32     64       8      16     32     64                8      16     32     64
+model                                                                                                                     
+tabpfn                     0.654  0.578  0.498  0.460    0.654  0.578  0.498  0.460             0.654  0.578  0.498  0.460
+TDM                        1.006  0.995  0.995  0.995    0.600  0.633  0.633  0.633             0.418  0.447  0.447  0.447
+TDM_calibrated             0.585  0.541  0.510  0.500    0.553  0.516  0.491  0.482             0.448  0.432  0.416  0.409
+tabpfn+equal_avg           0.569  0.551  0.513  0.495    0.554  0.536  0.497  0.478             0.494  0.478  0.441  0.423
+tabpfn+weighted_avg        0.622  0.552  0.487  0.452    0.583  0.537  0.483  0.449             0.475  0.463  0.434  0.414
+tabpfn+cascade             0.617  0.556  0.488  0.455    0.599  0.549  0.484  0.452             0.535  0.503  0.447  0.418
+tabpfn+tdm_feature         0.640  0.551  0.481  0.450    0.644  0.546  0.485  0.448             0.611  0.518  0.443  0.414
+tabpfn+equal_avg_cal       0.586  0.529  0.481  0.456    0.573  0.519  0.472  0.449             0.514  0.472  0.431  0.411
+tabpfn+weighted_avg_cal    0.605  0.536  0.478  0.450    0.584  0.524  0.472  0.445             0.481  0.456  0.418  0.400
+tabpfn+cascade_cal         0.611  0.542  0.477  0.446    0.601  0.538  0.474  0.443             0.549  0.495  0.439  0.412
+
+Median change [%] against the classifier, * significantly better after Holm
+budget                                                      8       16      32      64
+base     family     method           tdm                                              
+lightgbm calibrated cascade_cal      Gemini Decision 2  -41.6*  -38.2*  -38.3*  -33.7*
+                                     Jev 1.13           -36.3*  -28.0*  -30.4*  -27.9*
+                                     Jev 1.16           -36.4*  -30.2*  -30.3*  -27.9*
+                    equal_avg_cal    Gemini Decision 2  -45.5*  -41.2*  -38.9*  -33.7*
+                                     Jev 1.13           -39.7*  -34.1*  -31.9*  -28.0*
+                                     Jev 1.16           -39.7*  -36.9*  -34.1*  -28.8*
+                    weighted_avg_cal Gemini Decision 2  -48.3*  -44.3*  -41.9*  -37.9*
+                                     Jev 1.13           -39.8*  -33.3*  -30.5*  -28.2*
+                                     Jev 1.16           -41.2*  -34.8*  -33.7*  -29.7*
+         planned    cascade          Gemini Decision 2  -44.3*  -39.7*  -37.8*  -33.6*
+                                     Jev 1.13           -32.4*  -22.8*  -25.6*  -21.0*
+                                     Jev 1.16           -36.6*  -26.7*  -27.5*  -24.4*
+                    equal_avg        Gemini Decision 2  -49.0*  -40.7*  -38.6*  -33.6*
+                                     Jev 1.13           -41.4*  -32.3*  -29.3*  -21.9*
+                                     Jev 1.16           -43.7*  -34.5*  -29.2*  -26.4*
+                    tdm_feature      Gemini Decision 2   -5.5*   -7.3*   -7.1*   -5.0*
+                                     Jev 1.13             +0.0    -1.4    -2.5    +1.1
+                                     Jev 1.16             +0.0    -0.6    -0.5    +1.3
+                    weighted_avg     Gemini Decision 2  -50.5*  -42.1*  -39.9*  -35.2*
+                                     Jev 1.13           -40.0*  -27.8*  -24.8*  -20.6*
+                                     Jev 1.16           -40.9*  -29.4*  -28.7*  -24.6*
+tabpfn   calibrated cascade_cal      Gemini Decision 2  -14.8*  -17.3*  -12.1*  -11.8*
+                                     Jev 1.13            -5.3*   -3.7*   -3.0*    -1.1
+                                     Jev 1.16            -7.0*   -4.6*   -4.0*   -1.9*
+                    equal_avg_cal    Gemini Decision 2  -23.0*  -17.6*  -14.3*  -11.8*
+                                     Jev 1.13            -8.9*   -6.3*   -4.3*    -1.6
+                                     Jev 1.16            -9.5*   -7.0*   -5.4*   -2.3*
+                    weighted_avg_cal Gemini Decision 2  -23.6*  -20.5*  -15.5*  -11.4*
+                                     Jev 1.13            -6.1*   -2.7*   -3.3*    -0.6
+                                     Jev 1.16            -8.9*   -5.7*   -4.9*   -1.5*
+         planned    cascade          Gemini Decision 2  -19.8*  -15.6*   -9.4*   -4.8*
+                                     Jev 1.13            -5.2*    -1.9    -1.1    -0.1
+                                     Jev 1.16            -5.9*    -3.2   -2.8*    -0.4
+                    equal_avg        Gemini Decision 2  -24.6*  -17.6*   -9.4*   -6.2*
+                                     Jev 1.13           -11.1*    -4.5    -2.2    +2.5
+                                     Jev 1.16           -13.9*    -5.5    -3.2    -0.5
+                    tdm_feature      Gemini Decision 2   -5.5*   -4.4*   -9.6*   -9.1*
+                                     Jev 1.13            -1.3*    -0.5   -1.4*   -1.0*
+                                     Jev 1.16             -1.2   -0.7*    -0.7   -1.0*
+                    weighted_avg     Gemini Decision 2  -21.6*  -21.7*  -10.1*   -5.5*
+                                     Jev 1.13             -3.5    -0.8    -0.1    +0.0
+                                     Jev 1.16            -7.3*    -2.8    -1.7    -1.2
+
+Median change [%] against the TDM, * significantly better after Holm
+budget                                                      8       16      32      64
+base     family     method           tdm                                              
+lightgbm calibrated cascade_cal      Gemini Decision 2   +37.1   +15.4    +7.0    +2.3
+                                     Jev 1.13             -1.1    -4.1  -21.1*  -27.4*
+                                     Jev 1.16            +18.9    +0.4   -9.6*  -15.4*
+                    equal_avg_cal    Gemini Decision 2   +26.8   +11.6    +5.8    +2.3
+                                     Jev 1.13             -2.8  -11.5*  -22.5*  -27.4*
+                                     Jev 1.16            +11.6    -3.4  -13.2*  -16.6*
+                    weighted_avg_cal Gemini Decision 2   +13.1    +0.7    -3.4   -5.0*
+                                     Jev 1.13             -3.3   -7.7*  -19.2*  -25.9*
+                                     Jev 1.16             +7.7    -3.2  -11.3*  -15.1*
+         planned    cascade          Gemini Decision 2   +27.3   +15.0    +9.3    +2.4
+                                     Jev 1.13             +0.3    -5.5  -16.3*  -21.0*
+                                     Jev 1.16            +13.4    +1.9   -10.3  -13.2*
+                    equal_avg        Gemini Decision 2   +24.4    +9.6    +5.4    +2.4
+                                     Jev 1.13             -2.8   -8.0*  -17.6*  -22.1*
+                                     Jev 1.16             +7.3    -4.7  -10.3*  -13.2*
+                    tdm_feature      Gemini Decision 2  +130.1   +67.7   +48.9   +46.1
+                                     Jev 1.13            +57.1   +25.3    +8.4    -3.4
+                                     Jev 1.16            +80.1   +36.4   +25.7   +16.0
+                    weighted_avg     Gemini Decision 2    +6.9    +0.4    +0.1    -0.3
+                                     Jev 1.13             -2.6   -3.8*  -14.4*  -21.0*
+                                     Jev 1.16             +1.4    +0.0    -7.9  -10.9*
+tabpfn   calibrated cascade_cal      Gemini Decision 2   +21.7    +7.8    +0.5    -4.6
+                                     Jev 1.13             -2.3  -10.0*  -20.1*  -28.6*
+                                     Jev 1.16            +11.6    -5.7  -15.0*  -19.9*
+                    equal_avg_cal    Gemini Decision 2   +18.9    +5.1    -1.3   -4.6*
+                                     Jev 1.13             -6.6  -11.4*  -20.9*  -29.0*
+                                     Jev 1.16             +6.0    -6.1  -15.6*  -19.2*
+                    weighted_avg_cal Gemini Decision 2   +10.8    +0.5    -3.9   -5.0*
+                                     Jev 1.13             -4.2   -9.7*  -20.4*  -28.2*
+                                     Jev 1.16             +7.9    -7.4  -13.2*  -19.5*
+         planned    cascade          Gemini Decision 2   +19.7    +9.8    +1.3    -4.5
+                                     Jev 1.13             -2.8  -10.0*  -19.3*  -26.5*
+                                     Jev 1.16            +10.1    -4.3  -14.8*  -17.5*
+                    equal_avg        Gemini Decision 2   +14.8    +6.0    -1.0    -4.5
+                                     Jev 1.13             -5.5  -10.9*  -15.9*  -24.3*
+                                     Jev 1.16             +3.9    -3.6  -12.7*  -17.3*
+                    tdm_feature      Gemini Decision 2   +39.7   +12.1    +1.0    -0.8
+                                     Jev 1.13             +3.8    -6.2  -22.1*  -31.4*
+                                     Jev 1.16            +13.1    -0.6  -15.3*  -18.0*
+                    weighted_avg     Gemini Decision 2    +6.4    +0.0    -0.2   -3.2*
+                                     Jev 1.13             -0.1   -5.7*  -19.1*  -28.8*
+                                     Jev 1.16             +5.3    -3.0  -10.4*  -18.1*
+
+Newer models against Jev 1.13
+               tdm  budget                  method  wins  n   change      p  p_holm
+         Jev 1.16       8                     TDM    18 22 -13.7538 0.0002  0.0016
+         Jev 1.16       8          TDM_calibrated    17 22  -3.2825 0.0032  0.0227
+         Jev 1.16       8        tabpfn+equal_avg    13 22  -2.6100 0.1289  0.3413
+         Jev 1.16       8     tabpfn+weighted_avg    16 22  -3.5947 0.0032  0.0227
+         Jev 1.16       8          tabpfn+cascade    13 22  -1.3783 0.1138  0.3413
+         Jev 1.16       8      tabpfn+tdm_feature     9 22   0.1819 0.2479  0.3413
+         Jev 1.16       8    tabpfn+equal_avg_cal    16 22  -1.3754 0.0275  0.1377
+         Jev 1.16       8 tabpfn+weighted_avg_cal    17 22  -2.7621 0.0017  0.0134
+         Jev 1.16       8      tabpfn+cascade_cal    13 22  -0.5080 0.0542  0.2170
+         Jev 1.16      16                     TDM    19 24  -9.3736 0.0011  0.0098
+         Jev 1.16      16          TDM_calibrated    18 24  -2.9598 0.0012  0.0099
+         Jev 1.16      16        tabpfn+equal_avg    15 24  -1.4115 0.0646  0.2257
+         Jev 1.16      16     tabpfn+weighted_avg    17 24  -1.3613 0.0150  0.0748
+         Jev 1.16      16          tabpfn+cascade    17 24  -0.9889 0.0564  0.2257
+         Jev 1.16      16      tabpfn+tdm_feature    11 24   0.0551 0.4732  0.4732
+         Jev 1.16      16    tabpfn+equal_avg_cal    17 24  -0.7601 0.0115  0.0736
+         Jev 1.16      16 tabpfn+weighted_avg_cal    16 24  -1.5913 0.0105  0.0736
+         Jev 1.16      16      tabpfn+cascade_cal    14 24  -0.2382 0.1600  0.3200
+         Jev 1.16      32                     TDM    19 24  -9.3736 0.0011  0.0098
+         Jev 1.16      32          TDM_calibrated    18 24  -2.6227 0.0043  0.0347
+         Jev 1.16      32        tabpfn+equal_avg    16 24  -1.7921 0.0194  0.0972
+         Jev 1.16      32     tabpfn+weighted_avg    14 24  -0.3728 0.2355  0.4711
+         Jev 1.16      32          tabpfn+cascade    15 24  -1.0476 0.1140  0.4044
+         Jev 1.16      32      tabpfn+tdm_feature    13 24  -0.0457 0.7257  0.7257
+         Jev 1.16      32    tabpfn+equal_avg_cal    17 24  -1.1536 0.0079  0.0554
+         Jev 1.16      32 tabpfn+weighted_avg_cal    18 24  -1.2567 0.0090  0.0554
+         Jev 1.16      32      tabpfn+cascade_cal    16 24  -0.4129 0.1011  0.4044
+         Jev 1.16      64                     TDM    19 24  -9.3736 0.0011  0.0098
+         Jev 1.16      64          TDM_calibrated    18 24  -2.1382 0.0048  0.0385
+         Jev 1.16      64        tabpfn+equal_avg    18 24  -1.9487 0.0087  0.0610
+         Jev 1.16      64     tabpfn+weighted_avg    12 24  -0.1330 0.1560  0.3841
+         Jev 1.16      64          tabpfn+cascade    16 24  -0.6959 0.1280  0.3841
+         Jev 1.16      64      tabpfn+tdm_feature    12 24   0.0065 0.2768  0.3841
+         Jev 1.16      64    tabpfn+equal_avg_cal    17 24  -0.7759 0.0138  0.0827
+         Jev 1.16      64 tabpfn+weighted_avg_cal    17 24  -1.0087 0.0363  0.1813
+         Jev 1.16      64      tabpfn+cascade_cal    16 24  -0.9199 0.0593  0.2373
+Gemini Decision 2       8                     TDM    21 22 -35.6508 0.0000  0.0000
+Gemini Decision 2       8          TDM_calibrated    21 22 -17.4966 0.0000  0.0000
+Gemini Decision 2       8        tabpfn+equal_avg    16 22 -11.9331 0.0029  0.0029
+Gemini Decision 2       8     tabpfn+weighted_avg    21 22 -19.8637 0.0000  0.0001
+Gemini Decision 2       8          tabpfn+cascade    21 22 -12.0864 0.0000  0.0001
+Gemini Decision 2       8      tabpfn+tdm_feature    17 22  -2.7073 0.0004  0.0009
+Gemini Decision 2       8    tabpfn+equal_avg_cal    21 22 -10.3491 0.0000  0.0001
+Gemini Decision 2       8 tabpfn+weighted_avg_cal    21 22 -17.1952 0.0000  0.0000
+Gemini Decision 2       8      tabpfn+cascade_cal    21 22  -7.6745 0.0000  0.0001
+Gemini Decision 2      16                     TDM    22 24 -35.3308 0.0000  0.0000
+Gemini Decision 2      16          TDM_calibrated    23 24 -15.2366 0.0000  0.0000
+Gemini Decision 2      16        tabpfn+equal_avg    22 24 -11.2400 0.0001  0.0001
+Gemini Decision 2      16     tabpfn+weighted_avg    23 24 -15.0701 0.0000  0.0001
+Gemini Decision 2      16          tabpfn+cascade    23 24 -12.2213 0.0000  0.0001
+Gemini Decision 2      16      tabpfn+tdm_feature    19 24  -2.7347 0.0002  0.0002
+Gemini Decision 2      16    tabpfn+equal_avg_cal    23 24  -8.5355 0.0000  0.0000
+Gemini Decision 2      16 tabpfn+weighted_avg_cal    23 24 -14.4352 0.0000  0.0000
+Gemini Decision 2      16      tabpfn+cascade_cal    22 24  -8.1020 0.0000  0.0001
+Gemini Decision 2      32                     TDM    22 24 -35.3308 0.0000  0.0000
+Gemini Decision 2      32          TDM_calibrated    23 24 -13.4783 0.0000  0.0000
+Gemini Decision 2      32        tabpfn+equal_avg    22 24 -11.9191 0.0000  0.0000
+Gemini Decision 2      32     tabpfn+weighted_avg    22 24 -10.2590 0.0000  0.0001
+Gemini Decision 2      32          tabpfn+cascade    21 24  -8.5597 0.0000  0.0001
+Gemini Decision 2      32      tabpfn+tdm_feature    22 24  -3.0572 0.0000  0.0000
+Gemini Decision 2      32    tabpfn+equal_avg_cal    23 24  -7.6276 0.0000  0.0000
+Gemini Decision 2      32 tabpfn+weighted_avg_cal    22 24 -11.5165 0.0000  0.0000
+Gemini Decision 2      32      tabpfn+cascade_cal    23 24  -7.7994 0.0000  0.0000
+Gemini Decision 2      64                     TDM    22 24 -35.3308 0.0000  0.0000
+Gemini Decision 2      64          TDM_calibrated    23 24 -12.4829 0.0000  0.0000
+Gemini Decision 2      64        tabpfn+equal_avg    23 24 -12.3898 0.0000  0.0000
+Gemini Decision 2      64     tabpfn+weighted_avg    21 24  -5.3699 0.0001  0.0001
+Gemini Decision 2      64          tabpfn+cascade    24 24  -6.3054 0.0000  0.0000
+Gemini Decision 2      64      tabpfn+tdm_feature    21 24  -3.4738 0.0000  0.0000
+Gemini Decision 2      64    tabpfn+equal_avg_cal    23 24  -6.3964 0.0000  0.0000
+Gemini Decision 2      64 tabpfn+weighted_avg_cal    24 24  -9.0791 0.0000  0.0000
+Gemini Decision 2      64      tabpfn+cascade_cal    23 24  -6.5918 0.0000  0.0000
+
+Decision model alone, log loss per dataset
+                Jev 1.13  Jev 1.16  Gemini Decision 2
+dataset                                             
+adult             0.430     0.456              0.299
+bank              0.304     0.352              0.267
+blood             0.594     0.600              0.512
+breast            0.895     0.567              0.133
+california        0.622     0.549              0.405
+car               0.642     0.638              0.412
+diabetes          0.626     0.586              0.503
+german            1.711     1.667              0.422
+heart             0.558     0.573              0.354
+jungle            1.093     1.363              1.128
+telco             0.618     0.514              0.440
+titanic           0.598     0.565              0.296
+brazil            0.220     0.185              0.208
+football          1.227     0.633              0.615
+gbroads           0.595     0.561              0.553
+gplay             1.650     0.968              0.639
+nhanes            1.840     0.402              0.348
+pakwheels         0.503     0.397              0.292
+recalls           1.054     0.775              0.278
+smartphone        0.432     0.430              0.514
+stackoverflow     1.616     0.633              0.544
+steam             0.651     0.605              0.582
+tokyo             0.548     0.422              0.463
+yrbs              4.846     0.756              0.532

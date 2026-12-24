@@ -1,0 +1,26 @@
+nextrow heart acc 0.19 ref 0.28, $0.0000
+nextrow titanic acc 0.70 ref 0.25, $0.0000
+nextrow diabetes acc 0.52 ref 0.19, $0.0000
+nextrow german acc 0.34 ref 0.27, $0.0000
+nextrow adult acc 0.27 ref 0.33, $0.0000
+nextrow bank acc 0.28 ref 0.36, $0.0000
+nextrow breast acc 0.40 ref 0.25, $0.0000
+nextrow telco acc 0.20 ref 0.32, $0.0000
+nextrow nhanes acc 0.29 ref 0.23, $0.0000
+nextrow pakwheels acc 0.22 ref 0.28, $0.0000
+nextrow tokyo acc 0.28 ref 0.22, $0.0000
+nextrow smartphone acc 0.38 ref 0.31, $0.0000
+                   model    test    dataset   old   n  accuracy  ci_low  ci_high  reference_acc  mean_p_true  p_chance  p_reference
+google/gemini-decision-2 nextrow      heart  True 100      0.19   0.125    0.278           0.28        0.260     0.937        0.951
+google/gemini-decision-2 nextrow    titanic  True 100      0.70   0.604    0.781           0.25        0.557     0.000        0.000
+google/gemini-decision-2 nextrow   diabetes  True 100      0.52   0.423    0.615           0.19        0.383     0.000        0.000
+google/gemini-decision-2 nextrow     german  True 100      0.34   0.255    0.437           0.27        0.286     0.028        0.186
+google/gemini-decision-2 nextrow      adult  True 100      0.27   0.193    0.364           0.33        0.252     0.358        0.844
+google/gemini-decision-2 nextrow       bank  True 100      0.28   0.201    0.375           0.36        0.330     0.278        0.945
+google/gemini-decision-2 nextrow     breast  True 100      0.40   0.309    0.498           0.25        0.306     0.001        0.012
+google/gemini-decision-2 nextrow      telco  True 100      0.20   0.133    0.289           0.32        0.241     0.900        0.981
+google/gemini-decision-2 nextrow     nhanes False 100      0.29   0.210    0.385           0.23        0.251     0.208        0.189
+google/gemini-decision-2 nextrow  pakwheels False 100      0.22   0.150    0.311           0.28        0.251     0.789        0.892
+google/gemini-decision-2 nextrow      tokyo False 100      0.28   0.201    0.375           0.22        0.251     0.278        0.196
+google/gemini-decision-2 nextrow smartphone False 100      0.38   0.291    0.478           0.31        0.279     0.003        0.162
+API calls: 0, cost: $0.0000

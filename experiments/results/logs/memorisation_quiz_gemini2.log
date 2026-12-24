@@ -1,0 +1,22 @@
+quiz heart acc 0.87 ref 0.27, $0.0032
+quiz titanic acc 0.95 ref 0.32, $0.0060
+quiz diabetes acc 0.79 ref 0.17, $0.0095
+quiz german acc 0.35 ref 0.20, $0.0149
+quiz adult acc 0.24 ref 0.28, $0.0189
+quiz bank acc 0.28 ref 0.22, $0.0225
+quiz breast acc 0.28 ref 0.25, $0.0280
+quiz nhanes acc 0.32 ref 0.19, $0.0334
+quiz pakwheels acc 0.41 ref 0.40, $0.0369
+quiz tokyo acc 0.20 ref 0.48, $0.0418
+                   model test   dataset   old   n  accuracy  ci_low  ci_high  reference_acc  mean_p_true  p_chance  p_reference
+google/gemini-decision-2 quiz     heart  True 100      0.87   0.790    0.922           0.27        0.711     0.000        0.000
+google/gemini-decision-2 quiz   titanic  True 100      0.95   0.888    0.978           0.32        0.914     0.000        0.000
+google/gemini-decision-2 quiz  diabetes  True 100      0.79   0.700    0.858           0.17        0.634     0.000        0.000
+google/gemini-decision-2 quiz    german  True 100      0.35   0.264    0.447           0.20        0.306     0.016        0.018
+google/gemini-decision-2 quiz     adult  True 100      0.24   0.167    0.332           0.28        0.243     0.629        0.797
+google/gemini-decision-2 quiz      bank  True 100      0.28   0.201    0.375           0.22        0.260     0.278        0.196
+google/gemini-decision-2 quiz    breast  True 100      0.28   0.201    0.375           0.25        0.275     0.278        0.371
+google/gemini-decision-2 quiz    nhanes False 100      0.32   0.237    0.417           0.19        0.261     0.069        0.020
+google/gemini-decision-2 quiz pakwheels False 100      0.41   0.319    0.508           0.40        0.319     0.000        0.500
+google/gemini-decision-2 quiz     tokyo False 100      0.20   0.133    0.289           0.48        0.259     0.900        1.000
+API calls: 1000, cost: $0.0418

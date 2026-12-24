@@ -161,6 +161,8 @@ class ExperimentRunner:
                         latency_s=tab_latency + out.tdm_call_rate * tdm_latency, fit_s=fit_s,
                         tune_s=tune_s)
 
+            if not cfg.tdm_feature:
+                continue
             started = time.perf_counter()
             featured = TDMFeatureClassifier(self._classifier(name, ds, seed))
             featured.fit(X_b, y_b, tdm_train.probabilities)

@@ -1,0 +1,215 @@
+2026-12-24 14:01:11,803 INFO btl.tdm: TDM adult/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:01:11,828 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:02:14,737 INFO btl.pipeline: adult seed 11 budget 128: 20 results in 62.9 s.
+2026-12-24 14:02:14,763 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:03:16,916 INFO btl.pipeline: adult seed 22 budget 128: 20 results in 62.2 s.
+2026-12-24 14:03:16,940 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:04:19,926 INFO btl.pipeline: adult seed 33 budget 128: 20 results in 63.0 s.
+2026-12-24 14:04:19,926 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:04:21,670 INFO btl.pipeline: Resuming: 3 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:04:22,066 INFO btl.tdm: TDM bank/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:04:22,090 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:05:15,102 INFO btl.pipeline: bank seed 11 budget 128: 20 results in 53.0 s.
+2026-12-24 14:05:15,121 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:06:06,279 INFO btl.pipeline: bank seed 22 budget 128: 20 results in 51.2 s.
+2026-12-24 14:06:06,301 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:06:54,708 INFO btl.pipeline: bank seed 33 budget 128: 20 results in 48.4 s.
+2026-12-24 14:06:54,709 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:06:56,537 INFO btl.pipeline: Resuming: 6 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:06:56,592 INFO btl.tdm: TDM blood/test: 225 rows (225 cached) in 0.0 s.
+2026-12-24 14:06:56,610 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:03,827 INFO btl.pipeline: blood seed 11 budget 128: 20 results in 7.2 s.
+2026-12-24 14:07:03,844 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:09,292 INFO btl.pipeline: blood seed 22 budget 128: 20 results in 5.4 s.
+2026-12-24 14:07:09,307 INFO btl.tdm: TDM blood/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:14,746 INFO btl.pipeline: blood seed 33 budget 128: 20 results in 5.4 s.
+2026-12-24 14:07:14,747 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:07:16,478 INFO btl.pipeline: Resuming: 9 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:07:16,527 INFO btl.tdm: TDM breast/test: 171 rows (171 cached) in 0.0 s.
+2026-12-24 14:07:16,552 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:25,865 INFO btl.pipeline: breast seed 11 budget 128: 20 results in 9.3 s.
+2026-12-24 14:07:25,885 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:33,391 INFO btl.pipeline: breast seed 22 budget 128: 20 results in 7.5 s.
+2026-12-24 14:07:33,413 INFO btl.tdm: TDM breast/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:07:40,795 INFO btl.pipeline: breast seed 33 budget 128: 20 results in 7.4 s.
+2026-12-24 14:07:40,795 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:07:42,540 INFO btl.pipeline: Resuming: 12 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:07:42,891 INFO btl.tdm: TDM california/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:07:42,909 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:08:11,792 INFO btl.pipeline: california seed 11 budget 128: 20 results in 28.9 s.
+2026-12-24 14:08:11,813 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:08:38,021 INFO btl.pipeline: california seed 22 budget 128: 20 results in 26.2 s.
+2026-12-24 14:08:38,039 INFO btl.tdm: TDM california/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:09:04,576 INFO btl.pipeline: california seed 33 budget 128: 20 results in 26.5 s.
+2026-12-24 14:09:04,577 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:09:06,312 INFO btl.pipeline: Resuming: 15 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:09:06,396 INFO btl.tdm: TDM car/test: 519 rows (519 cached) in 0.1 s.
+2026-12-24 14:09:06,416 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:09:24,823 INFO btl.pipeline: car seed 11 budget 128: 20 results in 18.4 s.
+2026-12-24 14:09:24,841 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:09:41,155 INFO btl.pipeline: car seed 22 budget 128: 20 results in 16.3 s.
+2026-12-24 14:09:41,173 INFO btl.tdm: TDM car/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:09:57,787 INFO btl.pipeline: car seed 33 budget 128: 20 results in 16.6 s.
+2026-12-24 14:09:57,787 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:09:59,529 INFO btl.pipeline: Resuming: 18 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:09:59,582 INFO btl.tdm: TDM diabetes/test: 231 rows (231 cached) in 0.0 s.
+2026-12-24 14:09:59,602 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:06,975 INFO btl.pipeline: diabetes seed 11 budget 128: 20 results in 7.4 s.
+2026-12-24 14:10:06,994 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:13,109 INFO btl.pipeline: diabetes seed 22 budget 128: 20 results in 6.1 s.
+2026-12-24 14:10:13,126 INFO btl.tdm: TDM diabetes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:19,083 INFO btl.pipeline: diabetes seed 33 budget 128: 20 results in 6.0 s.
+2026-12-24 14:10:19,084 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:10:20,824 INFO btl.pipeline: Resuming: 21 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:10:20,892 INFO btl.tdm: TDM german/test: 300 rows (300 cached) in 0.0 s.
+2026-12-24 14:10:20,911 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:34,426 INFO btl.pipeline: german seed 11 budget 128: 20 results in 13.5 s.
+2026-12-24 14:10:34,446 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:46,329 INFO btl.pipeline: german seed 22 budget 128: 20 results in 11.9 s.
+2026-12-24 14:10:46,347 INFO btl.tdm: TDM german/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:10:58,101 INFO btl.pipeline: german seed 33 budget 128: 20 results in 11.8 s.
+2026-12-24 14:10:58,102 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:10:59,849 INFO btl.pipeline: Resuming: 24 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:10:59,905 INFO btl.tdm: TDM heart/test: 276 rows (276 cached) in 0.0 s.
+2026-12-24 14:10:59,922 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:11:10,080 INFO btl.pipeline: heart seed 11 budget 128: 20 results in 10.2 s.
+2026-12-24 14:11:10,099 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:11:18,550 INFO btl.pipeline: heart seed 22 budget 128: 20 results in 8.5 s.
+2026-12-24 14:11:18,568 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:11:26,882 INFO btl.pipeline: heart seed 33 budget 128: 20 results in 8.3 s.
+2026-12-24 14:11:26,882 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:11:28,645 INFO btl.pipeline: Resuming: 27 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:11:29,031 INFO btl.tdm: TDM jungle/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:11:29,051 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:11:57,414 INFO btl.pipeline: jungle seed 11 budget 128: 20 results in 28.4 s.
+2026-12-24 14:11:57,437 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:12:23,965 INFO btl.pipeline: jungle seed 22 budget 128: 20 results in 26.5 s.
+2026-12-24 14:12:23,994 INFO btl.tdm: TDM jungle/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:12:50,592 INFO btl.pipeline: jungle seed 33 budget 128: 20 results in 26.6 s.
+2026-12-24 14:12:50,593 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:12:52,333 INFO btl.pipeline: Resuming: 30 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:12:52,701 INFO btl.tdm: TDM telco/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:12:52,724 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:13:43,318 INFO btl.pipeline: telco seed 11 budget 128: 20 results in 50.6 s.
+2026-12-24 14:13:43,342 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:14:32,222 INFO btl.pipeline: telco seed 22 budget 128: 20 results in 48.9 s.
+2026-12-24 14:14:32,244 INFO btl.tdm: TDM telco/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:15:21,370 INFO btl.pipeline: telco seed 33 budget 128: 20 results in 49.1 s.
+2026-12-24 14:15:21,371 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:15:23,109 INFO btl.pipeline: Resuming: 33 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:15:23,163 INFO btl.tdm: TDM titanic/test: 268 rows (268 cached) in 0.0 s.
+2026-12-24 14:15:23,181 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:15:35,012 INFO btl.pipeline: titanic seed 11 budget 128: 20 results in 11.8 s.
+2026-12-24 14:15:35,031 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:15:44,712 INFO btl.pipeline: titanic seed 22 budget 128: 20 results in 9.7 s.
+2026-12-24 14:15:44,728 INFO btl.tdm: TDM titanic/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:15:55,256 INFO btl.pipeline: titanic seed 33 budget 128: 20 results in 10.5 s.
+2026-12-24 14:15:55,257 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:15:56,988 INFO btl.pipeline: Resuming: 36 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:15:57,276 INFO btl.tdm: TDM brazil/test: 2000 rows (2000 cached) in 0.2 s.
+2026-12-24 14:15:57,294 INFO btl.tdm: TDM brazil/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:17:27,313 INFO btl.pipeline: brazil seed 11 budget 128: 20 results in 90.0 s.
+2026-12-24 14:17:27,333 INFO btl.tdm: TDM brazil/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:19:00,049 INFO btl.pipeline: brazil seed 22 budget 128: 20 results in 92.7 s.
+2026-12-24 14:19:00,067 INFO btl.tdm: TDM brazil/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:20:46,561 INFO btl.pipeline: brazil seed 33 budget 128: 20 results in 106.5 s.
+2026-12-24 14:20:46,562 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:20:48,548 INFO btl.pipeline: Resuming: 39 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:20:48,860 INFO btl.tdm: TDM football/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:20:48,878 INFO btl.tdm: TDM football/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:25:56,047 INFO btl.pipeline: football seed 11 budget 128: 20 results in 307.2 s.
+2026-12-24 14:25:56,066 INFO btl.tdm: TDM football/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:31:02,298 INFO btl.pipeline: football seed 22 budget 128: 20 results in 306.2 s.
+2026-12-24 14:31:02,317 INFO btl.tdm: TDM football/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:36:10,421 INFO btl.pipeline: football seed 33 budget 128: 20 results in 308.1 s.
+2026-12-24 14:36:10,422 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:36:12,910 INFO btl.pipeline: Resuming: 42 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:36:13,331 INFO btl.tdm: TDM gbroads/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:36:13,352 INFO btl.tdm: TDM gbroads/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:37:15,541 INFO btl.pipeline: gbroads seed 11 budget 128: 20 results in 62.2 s.
+2026-12-24 14:37:15,564 INFO btl.tdm: TDM gbroads/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:38:16,371 INFO btl.pipeline: gbroads seed 22 budget 128: 20 results in 60.8 s.
+2026-12-24 14:38:16,393 INFO btl.tdm: TDM gbroads/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:39:17,407 INFO btl.pipeline: gbroads seed 33 budget 128: 20 results in 61.0 s.
+2026-12-24 14:39:17,408 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:39:19,161 INFO btl.pipeline: Resuming: 45 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:39:19,349 INFO btl.tdm: TDM gplay/test: 1233 rows (1233 cached) in 0.2 s.
+2026-12-24 14:39:19,365 INFO btl.tdm: TDM gplay/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:39:59,090 INFO btl.pipeline: gplay seed 11 budget 128: 20 results in 39.7 s.
+2026-12-24 14:39:59,108 INFO btl.tdm: TDM gplay/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:40:32,834 INFO btl.pipeline: gplay seed 22 budget 128: 20 results in 33.7 s.
+2026-12-24 14:40:32,851 INFO btl.tdm: TDM gplay/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:41:06,514 INFO btl.pipeline: gplay seed 33 budget 128: 20 results in 33.7 s.
+2026-12-24 14:41:06,514 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:41:08,239 INFO btl.pipeline: Resuming: 48 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:41:08,536 INFO btl.tdm: TDM nhanes/test: 1750 rows (1750 cached) in 0.2 s.
+2026-12-24 14:41:08,557 INFO btl.tdm: TDM nhanes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:42:00,769 INFO btl.pipeline: nhanes seed 11 budget 128: 20 results in 52.2 s.
+2026-12-24 14:42:00,791 INFO btl.tdm: TDM nhanes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:42:50,864 INFO btl.pipeline: nhanes seed 22 budget 128: 20 results in 50.1 s.
+2026-12-24 14:42:50,885 INFO btl.tdm: TDM nhanes/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:43:40,939 INFO btl.pipeline: nhanes seed 33 budget 128: 20 results in 50.1 s.
+2026-12-24 14:43:40,940 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:43:42,681 INFO btl.pipeline: Resuming: 51 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:43:42,976 INFO btl.tdm: TDM pakwheels/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:43:42,994 INFO btl.tdm: TDM pakwheels/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:45:00,324 INFO btl.pipeline: pakwheels seed 11 budget 128: 20 results in 77.3 s.
+2026-12-24 14:45:00,345 INFO btl.tdm: TDM pakwheels/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:46:29,024 INFO btl.pipeline: pakwheels seed 22 budget 128: 20 results in 88.7 s.
+2026-12-24 14:46:29,044 INFO btl.tdm: TDM pakwheels/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:47:58,348 INFO btl.pipeline: pakwheels seed 33 budget 128: 20 results in 89.3 s.
+2026-12-24 14:47:58,348 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:48:00,144 INFO btl.pipeline: Resuming: 54 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:48:00,218 INFO btl.tdm: TDM recalls/test: 337 rows (337 cached) in 0.1 s.
+2026-12-24 14:48:00,238 INFO btl.tdm: TDM recalls/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:48:56,325 INFO btl.pipeline: recalls seed 11 budget 128: 20 results in 56.1 s.
+2026-12-24 14:48:56,345 INFO btl.tdm: TDM recalls/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:49:51,931 INFO btl.pipeline: recalls seed 22 budget 128: 20 results in 55.6 s.
+2026-12-24 14:49:51,952 INFO btl.tdm: TDM recalls/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:50:47,407 INFO btl.pipeline: recalls seed 33 budget 128: 20 results in 55.5 s.
+2026-12-24 14:50:47,408 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:50:49,458 INFO btl.pipeline: Resuming: 57 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:50:49,498 INFO btl.tdm: TDM smartphone/test: 104 rows (104 cached) in 0.0 s.
+2026-12-24 14:50:49,518 INFO btl.tdm: TDM smartphone/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:51:00,976 INFO btl.pipeline: smartphone seed 11 budget 128: 20 results in 11.5 s.
+2026-12-24 14:51:00,995 INFO btl.tdm: TDM smartphone/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:51:10,303 INFO btl.pipeline: smartphone seed 22 budget 128: 20 results in 9.3 s.
+2026-12-24 14:51:10,321 INFO btl.tdm: TDM smartphone/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:51:19,514 INFO btl.pipeline: smartphone seed 33 budget 128: 20 results in 9.2 s.
+2026-12-24 14:51:19,514 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:51:21,302 INFO btl.pipeline: Resuming: 60 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:51:21,665 INFO btl.tdm: TDM stackoverflow/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 14:51:21,685 INFO btl.tdm: TDM stackoverflow/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:53:37,218 INFO btl.pipeline: stackoverflow seed 11 budget 128: 20 results in 135.5 s.
+2026-12-24 14:53:37,241 INFO btl.tdm: TDM stackoverflow/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:55:44,579 INFO btl.pipeline: stackoverflow seed 22 budget 128: 20 results in 127.3 s.
+2026-12-24 14:55:44,602 INFO btl.tdm: TDM stackoverflow/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:57:49,317 INFO btl.pipeline: stackoverflow seed 33 budget 128: 20 results in 124.7 s.
+2026-12-24 14:57:49,318 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:57:51,270 INFO btl.pipeline: Resuming: 63 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:57:51,437 INFO btl.tdm: TDM steam/test: 877 rows (877 cached) in 0.1 s.
+2026-12-24 14:57:51,452 INFO btl.tdm: TDM steam/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:58:17,070 INFO btl.pipeline: steam seed 11 budget 128: 20 results in 25.6 s.
+2026-12-24 14:58:17,087 INFO btl.tdm: TDM steam/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:58:40,675 INFO btl.pipeline: steam seed 22 budget 128: 20 results in 23.6 s.
+2026-12-24 14:58:40,691 INFO btl.tdm: TDM steam/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:59:04,334 INFO btl.pipeline: steam seed 33 budget 128: 20 results in 23.6 s.
+2026-12-24 14:59:04,335 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 14:59:06,086 INFO btl.pipeline: Resuming: 66 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 14:59:06,301 INFO btl.tdm: TDM tokyo/test: 1523 rows (1523 cached) in 0.2 s.
+2026-12-24 14:59:06,320 INFO btl.tdm: TDM tokyo/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 14:59:52,094 INFO btl.pipeline: tokyo seed 11 budget 128: 20 results in 45.8 s.
+2026-12-24 14:59:52,115 INFO btl.tdm: TDM tokyo/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 15:00:42,116 INFO btl.pipeline: tokyo seed 22 budget 128: 20 results in 50.0 s.
+2026-12-24 15:00:42,135 INFO btl.tdm: TDM tokyo/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 15:01:27,643 INFO btl.pipeline: tokyo seed 33 budget 128: 20 results in 45.5 s.
+2026-12-24 15:01:27,644 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.
+2026-12-24 15:01:29,414 INFO btl.pipeline: Resuming: 69 (dataset, seed, budget) runs already in results/gemini2_b128.csv.
+2026-12-24 15:01:29,748 INFO btl.tdm: TDM yrbs/test: 2000 rows (2000 cached) in 0.3 s.
+2026-12-24 15:01:29,767 INFO btl.tdm: TDM yrbs/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 15:02:29,742 INFO btl.pipeline: yrbs seed 11 budget 128: 20 results in 60.0 s.
+2026-12-24 15:02:29,763 INFO btl.tdm: TDM yrbs/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 15:03:27,564 INFO btl.pipeline: yrbs seed 22 budget 128: 20 results in 57.8 s.
+2026-12-24 15:03:27,582 INFO btl.tdm: TDM yrbs/train: 128 rows (128 cached) in 0.0 s.
+2026-12-24 15:04:25,188 INFO btl.pipeline: yrbs seed 33 budget 128: 20 results in 57.6 s.
+2026-12-24 15:04:25,189 INFO root: TDM API calls: 0, reported cost: 0.000000 credits.

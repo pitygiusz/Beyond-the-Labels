@@ -1,0 +1,22 @@
+2026-12-23 19:53:07,958 INFO btl.tdm: TDM adult/test: 2000 rows (2000 cached) in 0.4 s.
+2026-12-23 19:54:37,801 INFO btl.tdm: TDM adult/jitter: 2000 rows (0 cached) in 89.8 s.
+2026-12-23 19:56:11,098 INFO btl.tdm: TDM adult/shuffle: 2000 rows (0 cached) in 93.2 s.
+2026-12-23 19:56:14,149 INFO btl.tdm: TDM bank/test: 2000 rows (2000 cached) in 2.2 s.
+2026-12-23 19:57:46,145 INFO btl.tdm: TDM bank/jitter: 2000 rows (0 cached) in 91.9 s.
+2026-12-23 19:59:19,489 INFO btl.tdm: TDM bank/shuffle: 2000 rows (0 cached) in 93.3 s.
+2026-12-23 19:59:20,437 INFO btl.tdm: TDM heart/test: 276 rows (276 cached) in 0.3 s.
+2026-12-23 19:59:33,617 INFO btl.tdm: TDM heart/jitter: 276 rows (0 cached) in 13.2 s.
+2026-12-23 19:59:47,210 INFO btl.tdm: TDM heart/shuffle: 276 rows (0 cached) in 13.6 s.
+2026-12-23 19:59:47,688 INFO btl.tdm: TDM titanic/test: 268 rows (268 cached) in 0.3 s.
+2026-12-23 20:00:01,088 INFO btl.tdm: TDM titanic/jitter: 268 rows (0 cached) in 13.4 s.
+2026-12-23 20:00:15,044 INFO btl.tdm: TDM titanic/shuffle: 268 rows (0 cached) in 13.9 s.
+2026-12-23 20:00:15,192 INFO root: TDM API calls: 9088, reported cost: 0.091842 credits.
+dataset variant    n  log_loss_orig  log_loss_new  delta_log_loss  delta_ci_low  delta_ci_high  bal_acc_orig  bal_acc_new  flip_rate  mean_abs_dp  auc_orig  auc_new
+  adult  jitter 2000          0.456         0.454          -0.001        -0.006          0.003         0.721        0.723      0.016        0.020     0.833    0.836
+  adult shuffle 2000          0.456         0.470           0.014         0.008          0.020         0.721        0.733      0.026        0.027     0.833    0.826
+   bank  jitter 2000          0.352         0.350          -0.001        -0.004          0.002         0.609        0.613      0.010        0.029     0.841    0.844
+   bank shuffle 2000          0.352         0.361           0.009         0.005          0.013         0.609        0.582      0.020        0.042     0.841    0.811
+  heart  jitter  276          0.573         0.569          -0.004        -0.019          0.010         0.737        0.737      0.022        0.024     0.834    0.834
+  heart shuffle  276          0.573         0.581           0.008        -0.013          0.028         0.737        0.731      0.040        0.033     0.834    0.830
+titanic  jitter  268          0.565         0.564          -0.001        -0.014          0.014         0.689        0.698      0.127        0.045     0.784    0.775
+titanic shuffle  268          0.565         0.544          -0.021        -0.038         -0.005         0.689        0.745      0.138        0.055     0.784    0.810

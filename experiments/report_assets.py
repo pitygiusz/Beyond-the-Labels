@@ -26,6 +26,7 @@ PREDICTIONS = RESULTS / "predictions"
 TABLES = HERE.parent / "report" / "tables"
 FIGURES = HERE.parent / "report" / "figures"
 BUDGETS = (8, 16, 32, 64)
+EXTENDED = (*BUDGETS, 128)  # 128 rows were added later and are not part of the project plan
 PLANNED = ("equal_avg", "weighted_avg", "cascade", "tdm_feature")
 CALIBRATED = ("equal_avg_cal", "weighted_avg_cal", "cascade_cal")
 LOGISTIC = ("equal_avg_lrcal", "weighted_avg_lrcal", "cascade_lrcal")
@@ -41,6 +42,7 @@ NEW = {"brazil": "Brazil election", "football": "Football", "gbroads": "GB road 
        "nhanes": "NHANES diabetes", "pakwheels": "PakWheels", "recalls": "FDA recalls", "smartphone": "Smartphone",
        "stackoverflow": "Stack Overflow", "steam": "Steam", "tokyo": "Tokyo rents", "yrbs": "YRBS"}
 DATASETS = {**FIRST, **NEW}
+MEMORISED = ("titanic", "heart", "diabetes")  # found by memorisation_tests.py
 MULTICLASS = ["car", "jungle"]  # too many classes for 8 rows
 STANDALONE = ["TDM", "logreg", "rf", "lightgbm", "tabpfn"]
 PLANNED_MODELS = STANDALONE + [f"{b}+{m}" for b in BASES for m in PLANNED]
@@ -106,17 +108,17 @@ def metric_tables(R: pd.DataFrame) -> None:
             if m in ("logreg", "tabpfn+equal_avg", "lightgbm+equal_avg"):
                 rows.append("\\midrule")
             cells = []
-            for b in BUDGETS:
+            for b in EXTENDED:
                 value = f"{mean.loc[m, b]:.3f}"
                 if round(mean.loc[m, b], 3) == best[b]:
                     value = f"\\textbf{{{value}}}"
                 cells.append(f"{value} {{\\scriptsize$\\pm$ {std.loc[m, b]:.3f}}}")
             rows.append(f"{name(m)} & " + " & ".join(cells) + " \\\\")
-        header = "Method & 8 rows & 16 rows & 32 rows & 64 rows"
+        header = "Method & 8 rows & 16 rows & 32 rows & 64 rows & 128 rows"
         if metric == "log_loss":
-            write("log_loss_all.tex", "lcccc", header, rows)
+            write("log_loss_all.tex", "lccccc", header, rows)
         dropped = [name(f"lightgbm+{m}") for m in PLANNED[1:] + CALIBRATED[1:]]
-        write(f"{metric}.tex", "lcccc", header, [r for r in rows if r.split(" & ")[0] not in dropped])
+        write(f"{metric}.tex", "lccccc", header, [r for r in rows if r.split(" & ")[0] not in dropped])
 
 
 def dataset_tables(R: pd.DataFrame) -> None:
@@ -139,10 +141,10 @@ def dataset_tables(R: pd.DataFrame) -> None:
         write(f"per_dataset_{b}.tex", "lccccccc", header, rows)
 
 
-def test_rows(T: pd.DataFrame, methods: tuple[str, ...]) -> pd.DataFrame:
+def test_rows(T: pd.DataFrame, methods: tuple[str, ...], budgets: tuple[int, ...] = BUDGETS) -> pd.DataFrame:
     """Wilcoxon signed-rank tests against both parts; Holm correction within one budget."""
     out = []
-    for b in BUDGETS:
+    for b in budgets:
         block, family = T.loc[b], []
         for base in BASES:
             for m in methods:
@@ -161,7 +163,7 @@ def test_rows(T: pd.DataFrame, methods: tuple[str, ...]) -> pd.DataFrame:
 def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
     tests = []
     for family, methods in (("planned", PLANNED), ("calibrated", CALIBRATED)):
-        frame = test_rows(T, methods)
+        frame = test_rows(T, methods, EXTENDED)
         tests.append(frame.assign(family=family))
         if family == "calibrated":  # only in results/wilcoxon_holm.csv and in the main table
             continue
@@ -170,7 +172,7 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
             if rows:
                 rows.append("\\midrule")
             for m in methods:
-                for i, b in enumerate(BUDGETS):
+                for i, b in enumerate(EXTENDED):
                     cells = []
                     for ref in ("base", "TDM"):
                         r = frame[(frame.base == base) & (frame.method == m) & (frame.budget == b)
@@ -192,16 +194,16 @@ def significance_tables(T: pd.DataFrame) -> pd.DataFrame:
         for m in PLANNED + CALIBRATED:
             cells = []
             for ref in ("base", "TDM"):
-                for b in BUDGETS:
+                for b in EXTENDED:
                     r = tests[(tests.base == base) & (tests.method == m) & (tests.budget == b)
                               & (tests.reference == ref)].iloc[0]
                     change = f"{r.change:+.0f}".replace("+0", "0").replace("-0", "0") if abs(r.change) < .5 else f"{r.change:+.0f}"
                     cells.append(f"$\\mathbf{{{change}}}$" if r.p_holm < 0.05 else f"${change}$")
             rows.append(f"{name(f'{base}+{m}')} & " + " & ".join(cells) + " \\\\")
-    write("tests_main.tex", "lrrrrrrrr",
-          " & \\multicolumn{4}{c}{vs.\\ the classifier alone} & \\multicolumn{4}{c}{vs.\\ Jev alone} \\\\\n"
-          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
-          "Method & 8 & 16 & 32 & 64 & 8 & 16 & 32 & 64", rows)
+    write("tests_main.tex", "lrrrrrrrrrr",
+          " & \\multicolumn{5}{c}{vs.\\ the classifier alone} & \\multicolumn{5}{c}{vs.\\ Jev alone} \\\\\n"
+          "\\cmidrule(lr){2-6}\\cmidrule(lr){7-11}\n"
+          "Method & 8 & 16 & 32 & 64 & 128 & 8 & 16 & 32 & 64 & 128", rows)
     tests.to_csv(RESULTS / "wilcoxon_holm.csv", index=False)
     return tests
 
@@ -298,6 +300,57 @@ def prior_table() -> None:
     write("prior_control.tex", "lcccc", "Method & 8 rows & 16 rows & 32 rows & 64 rows", rows)
 
 
+def newer_tdm_table(T: pd.DataFrame) -> None:
+    """Calibrated equal averaging with TabPFN for three decision models, with and without the memorised datasets."""
+    tables = {"Jev 1.13": T}
+    for label, run in (("Jev 1.16", "jev116"), ("Gemini Decision 2", "gemini2")):
+        tables[label] = per_dataset(pd.concat([load(RESULTS / f"{run}.csv"), load(RESULTS / f"{run}_b128.csv")]), "log_loss")
+    rows = []
+    for excluded, title in (((), "All 24 datasets"), (MEMORISED, "Without Titanic, Heart and Diabetes")):
+        rows += ["\\midrule"] * bool(rows) + [f"\\multicolumn{{7}}{{l}}{{\\emph{{{title}}}}} \\\\"]
+        for label, table in tables.items():
+            part = table[~table.index.get_level_values("dataset").isin(excluded)]
+            t = test_rows(part, CALIBRATED, EXTENDED).query("base == 'tabpfn' and reference == 'base'").set_index(["method", "budget"])
+            print(label, title, "significant calibrated combinations with TabPFN:",
+                  {b: int(((t.p_holm < .05) & (t.change < 0)).xs(b, level="budget").sum()) for b in EXTENDED})
+            cells = [f"$\\mathbf{{{c:+.1f}}}$" if q < .05 else f"${c:+.1f}$"
+                     for c, q in t.loc["equal_avg_cal", ["change", "p_holm"]].itertuples(index=False)]
+            rows.append(f"{label} & {part.loc[64, 'TDM'].mean():.3f} & " + " & ".join(cells) + " \\\\")
+    write("newer_tdms.tex", "lrrrrrr",
+          " & Log loss & \\multicolumn{5}{c}{Change against TabPFN [\\%]} \\\\\n\\cmidrule(lr){3-7}\n"
+          "Decision model & alone & 8 & 16 & 32 & 64 & 128", rows)
+
+
+def memorisation_table() -> None:
+    """Quiz and next-row test. Bold: better than chance and than the reference classifier, both after Holm."""
+    runs, parts = ("jev113", "jev116", "gemini2"), []
+    for test in ("quiz", "nextrow"):
+        for run in runs:
+            t = pd.read_csv(RESULTS / f"memorisation_{test}_{run}.csv").assign(run=run)
+            t["found"] = (holm(list(t.p_chance)) < .05) & (holm(list(t.p_reference)) < .05)
+            parts.append(t)
+    t = pd.concat(parts).set_index(["test", "run", "dataset"])
+    order = [d for d in DATASETS if d in t.index.get_level_values("dataset")]
+    rows = []
+    for ds in order:
+        if ds in NEW and "\\midrule" not in rows:
+            rows.append("\\midrule")
+        cells = []
+        for test in ("quiz", "nextrow"):
+            if (test, "jev113", ds) not in t.index:
+                cells += ["--"] * 4
+                continue
+            for run in runs:
+                r = t.loc[(test, run, ds)]
+                cells.append(f"\\textbf{{{100 * r.accuracy:.0f}}}" if r.found else f"{100 * r.accuracy:.0f}")
+            cells.append(f"{100 * t.loc[(test, 'jev113', ds), 'reference_acc']:.0f}")
+        rows.append(f"{DATASETS[ds]} & " + " & ".join(cells) + " \\\\")
+    write("memorisation.tex", "lrrrrrrrr",
+          " & \\multicolumn{4}{c}{Quiz: original row} & \\multicolumn{4}{c}{Next row of the file} \\\\\n"
+          "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
+          "Dataset & Jev 1.13 & Jev 1.16 & Gemini & Classifier & Jev 1.13 & Jev 1.16 & Gemini & Classifier", rows)
+
+
 # --------------------------------------------------------------------- figures
 def style(ax) -> None:
     for side in ("top", "right"):
@@ -316,10 +369,10 @@ def learning_curves(T: pd.DataFrame) -> None:
         lines = (("TDM", MUTED, "--", "o"), (base, BLUE, "-", "o"), (f"{base}+equal_avg", ORANGE, "-", "s"),
                  (f"{base}+equal_avg_cal", AQUA, "-", "^"))
         for model, color, dash, marker in lines:
-            ax.plot(range(4), binary[model], dash, color=color, lw=1.8, marker=marker, ms=5, mec="white", mew=.8,
+            ax.plot(range(5), binary[model], dash, color=color, lw=1.8, marker=marker, ms=5, mec="white", mew=.8,
                     label={"TDM": "Jev (zero-shot)", base: "classifier alone", f"{base}+equal_avg": "equal averaging",
                            f"{base}+equal_avg_cal": "equal averaging (cal.)"}[model])
-        ax.set_xticks(range(4), BUDGETS)
+        ax.set_xticks(range(5), EXTENDED)
         ax.set_xlabel("labelled rows", color=MUTED)
         ax.set_title(NAMES[base], fontsize=9, color=INK, loc="left")
         ax.grid(axis="y", color=GRID, lw=.7)
@@ -413,14 +466,18 @@ def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     R = load_all()
     T = per_dataset(R, "log_loss")
-    metric_tables(R)
+    R_extended = pd.concat([R, load(RESULTS / "jev113_b128.csv")], ignore_index=True)
+    T_extended = per_dataset(R_extended, "log_loss")
+    metric_tables(R_extended)
     dataset_tables(R)
-    tests = significance_tables(T)
+    tests = significance_tables(T_extended)
     jev_table()
     print_subsets(T)
     calibrator_table(R[R.dataset.isin(FIRST)])  # the logistic calibrator was only run on these
     prior_table()
-    learning_curves(T)
+    newer_tdm_table(T_extended)
+    memorisation_table()
+    learning_curves(T_extended)
     rank_figure(T)
     change_heatmap(T)
     reliability()

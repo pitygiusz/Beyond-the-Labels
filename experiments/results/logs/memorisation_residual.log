@@ -1,0 +1,108 @@
+adult
+bank
+blood
+breast
+california
+car
+diabetes
+german
+heart
+jungle
+telco
+titanic
+brazil
+football
+gbroads
+gplay
+nhanes
+pakwheels
+recalls
+smartphone
+stackoverflow
+steam
+tokyo
+yrbs
+
+gain_pct
+ model          Gemini Decision 2  Jev 1.13  Jev 1.16  TabPFN-64
+dataset                                                        
+adult                      0.277    -0.048    -0.118     -0.194
+bank                      -0.108    -0.487    -0.201      0.402
+blood                      0.536    -0.526    -0.806      0.102
+brazil                     3.092     1.270     0.712      0.378
+breast                    18.314    -6.244    -2.235      7.939
+california                 4.178    -0.327     0.548     -0.476
+car                        6.267     1.603     0.218     -0.236
+diabetes                  10.344     0.760     0.105     -0.331
+football                   0.591     0.047     0.120     -0.137
+gbroads                    0.338     0.045     0.185     -0.111
+german                    15.735    -0.609    -0.174     -0.981
+gplay                     -0.058    -0.184    -0.171     -0.175
+heart                      5.110    -0.729    -0.721     -0.649
+jungle                    -0.700     0.386    -0.090     -0.464
+nhanes                     0.410    -0.526    -0.226     -0.315
+pakwheels                  4.996     0.764     1.146     -0.910
+recalls                   24.819     8.584    17.503     -0.492
+smartphone                 0.529     1.299     1.606      3.382
+stackoverflow              0.024     0.363     0.155     -0.178
+steam                      6.236    -0.129     1.797     -0.081
+telco                      0.513    -0.160     0.138     -0.161
+titanic                   29.306    -0.705    -0.765     -0.892
+tokyo                     -0.024    -0.297    -0.355     -0.355
+yrbs                      -0.110    -0.116    -0.190      0.034
+
+p
+ model          Gemini Decision 2  Jev 1.13  Jev 1.16  TabPFN-64
+dataset                                                        
+adult                      0.283     0.639     0.799      0.794
+bank                       0.634     1.000     0.791      0.194
+blood                      0.333     0.774     0.970      0.458
+brazil                     0.020     0.096     0.174      0.319
+breast                     0.000     0.849     0.917      0.001
+california                 0.001     0.977     0.199      0.968
+car                        0.018     0.187     0.436      0.549
+diabetes                   0.000     0.226     0.450      0.682
+football                   0.020     0.390     0.273      1.000
+gbroads                    0.111     0.401     0.185      0.968
+german                     0.000     0.780     0.619      0.976
+gplay                      0.629     0.927     0.889      0.810
+heart                      0.019     0.824     0.793      0.745
+jungle                     0.993     0.155     0.606      1.000
+nhanes                     0.194     0.968     0.802      0.921
+pakwheels                  0.000     0.200     0.129      0.887
+recalls                    0.000     0.018     0.001      0.746
+smartphone                 0.429     0.310     0.284      0.059
+stackoverflow              0.456     0.159     0.266      0.988
+steam                      0.000     0.885     0.021      0.731
+telco                      0.109     0.970     0.252      0.959
+titanic                    0.000     0.928     1.000      1.000
+tokyo                      0.522     0.888     0.815      0.930
+yrbs                       0.863     0.867     0.999      0.436
+
+acc_atypical
+ model          Gemini Decision 2  Jev 1.13  Jev 1.16  TabPFN-64
+dataset                                                        
+adult                      0.000     0.162     0.216      0.162
+bank                       0.048     0.048     0.032      0.081
+blood                      0.000     0.000     0.000      0.000
+brazil                     0.018     0.036     0.000      0.071
+breast                     0.400     0.400     0.200      0.400
+california                 0.295     0.341     0.341      0.091
+car                        0.000     0.000     0.333      0.000
+diabetes                   0.000     0.261     0.174      0.087
+football                   0.000     0.021     0.021      0.223
+gbroads                    0.011     0.011     0.005      0.098
+german                     0.294     0.765     0.647      0.000
+gplay                      0.042     0.042     0.042      0.137
+heart                      0.158     0.211     0.263      0.105
+jungle                     0.289     0.222     0.211      0.144
+nhanes                     0.011     0.000     0.000      0.000
+pakwheels                  0.318     0.591     0.545      0.091
+recalls                    0.269     0.692     0.731      0.000
+smartphone                 0.000     0.333     0.333      0.000
+stackoverflow              0.027     0.527     0.322      0.014
+steam                      0.158     0.246     0.018      0.018
+telco                      0.126     0.403     0.193      0.076
+titanic                    0.357     0.179     0.071      0.000
+tokyo                      0.273     0.439     0.242      0.045
+yrbs                       0.000     0.190     0.176      0.028

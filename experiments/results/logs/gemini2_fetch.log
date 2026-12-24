@@ -1,0 +1,168 @@
+2026-12-23 19:02:50,974 INFO btl.tdm: TDM adult/test: 2000 rows (0 cached) in 55.1 s.
+2026-12-23 19:02:55,618 INFO btl.tdm: TDM adult/train: 128 rows (0 cached) in 4.6 s.
+2026-12-23 19:02:59,557 INFO btl.tdm: TDM adult/train: 128 rows (0 cached) in 3.9 s.
+2026-12-23 19:03:03,534 INFO btl.tdm: TDM adult/train: 128 rows (1 cached) in 4.0 s.
+2026-12-23 19:03:03,534 INFO root: adult fetched; so far 2383 calls, $0.0579.
+2026-12-23 19:04:00,120 INFO btl.tdm: TDM bank/test: 2000 rows (0 cached) in 56.5 s.
+2026-12-23 19:04:04,391 INFO btl.tdm: TDM bank/train: 128 rows (0 cached) in 4.2 s.
+2026-12-23 19:04:09,084 INFO btl.tdm: TDM bank/train: 128 rows (0 cached) in 4.6 s.
+Traceback (most recent call last):
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/run_other_tdm.py", line 112, in <module>
+    
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/run_other_tdm.py", line 101, in main
+    for seed in cfg.seeds:
+        ^^^^^^^^^^^^^^^^^^^
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/btl/tdm.py", line 338, in scores
+    return self.score_texts(texts, dataset.task_instructions, dataset.class_names,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/btl/tdm.py", line 348, in score_texts
+    results = list(pool.map(one, texts))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/btl/tdm.py", line 344, in one
+    return self.client.decide(text, instructions, class_names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/btl/tdm.py", line 168, in decide
+    tmp.write_text(text.replace(self.api_key, "[REDACTED]"), encoding="utf-8")
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/pathlib.py", line 1047, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/WUT/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device: '/Users/piotrjurczyk/Documents/DS/EL/Beyond-the-Labels/experiments/tdm_cache/50325c3672b7b5ecc9ae49a311787b73efae3c6f9a6bc92619ee2b46a6870ad1.6297628672.tmp'
+2026-12-23 19:32:48,689 INFO btl.tdm: TDM adult/test: 2000 rows (2000 cached) in 0.5 s.
+2026-12-23 19:32:48,720 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:32:48,749 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:32:48,777 INFO btl.tdm: TDM adult/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:32:48,777 INFO root: adult fetched; so far 0 calls, $0.0000.
+2026-12-23 19:32:49,267 INFO btl.tdm: TDM bank/test: 2000 rows (2000 cached) in 0.4 s.
+2026-12-23 19:32:49,308 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:32:49,330 INFO btl.tdm: TDM bank/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:32:49,992 INFO btl.tdm: TDM bank/train: 128 rows (124 cached) in 0.7 s.
+2026-12-23 19:32:49,993 INFO root: bank fetched; so far 4 calls, $0.0001.
+2026-12-23 19:32:56,774 INFO btl.tdm: TDM blood/test: 225 rows (46 cached) in 6.8 s.
+2026-12-23 19:33:00,973 INFO btl.tdm: TDM blood/train: 128 rows (49 cached) in 4.2 s.
+2026-12-23 19:33:03,215 INFO btl.tdm: TDM blood/train: 128 rows (66 cached) in 2.2 s.
+2026-12-23 19:33:05,107 INFO btl.tdm: TDM blood/train: 128 rows (83 cached) in 1.9 s.
+2026-12-23 19:33:05,107 INFO root: blood fetched; so far 369 calls, $0.0069.
+2026-12-23 19:33:10,743 INFO btl.tdm: TDM breast/test: 171 rows (0 cached) in 5.6 s.
+2026-12-23 19:33:15,792 INFO btl.tdm: TDM breast/train: 128 rows (0 cached) in 5.0 s.
+2026-12-23 19:33:19,275 INFO btl.tdm: TDM breast/train: 128 rows (51 cached) in 3.5 s.
+2026-12-23 19:33:21,564 INFO btl.tdm: TDM breast/train: 128 rows (69 cached) in 2.3 s.
+2026-12-23 19:33:21,565 INFO root: breast fetched; so far 804 calls, $0.0269.
+2026-12-23 19:34:19,644 INFO btl.tdm: TDM california/test: 2000 rows (0 cached) in 58.0 s.
+2026-12-23 19:34:23,311 INFO btl.tdm: TDM california/train: 128 rows (0 cached) in 3.7 s.
+2026-12-23 19:34:26,904 INFO btl.tdm: TDM california/train: 128 rows (1 cached) in 3.6 s.
+2026-12-23 19:34:30,944 INFO btl.tdm: TDM california/train: 128 rows (3 cached) in 4.0 s.
+2026-12-23 19:34:30,945 INFO root: california fetched; so far 3184 calls, $0.0889.
+2026-12-23 19:34:45,117 INFO btl.tdm: TDM car/test: 519 rows (0 cached) in 14.2 s.
+2026-12-23 19:34:49,166 INFO btl.tdm: TDM car/train: 128 rows (0 cached) in 4.0 s.
+2026-12-23 19:34:52,595 INFO btl.tdm: TDM car/train: 128 rows (12 cached) in 3.4 s.
+2026-12-23 19:34:55,779 INFO btl.tdm: TDM car/train: 128 rows (27 cached) in 3.2 s.
+2026-12-23 19:34:55,779 INFO root: car fetched; so far 4048 calls, $0.1010.
+2026-12-23 19:35:02,138 INFO btl.tdm: TDM diabetes/test: 231 rows (0 cached) in 6.3 s.
+2026-12-23 19:35:05,914 INFO btl.tdm: TDM diabetes/train: 128 rows (0 cached) in 3.8 s.
+2026-12-23 19:35:08,975 INFO btl.tdm: TDM diabetes/train: 128 rows (33 cached) in 3.1 s.
+2026-12-23 19:35:11,170 INFO btl.tdm: TDM diabetes/train: 128 rows (49 cached) in 2.2 s.
+2026-12-23 19:35:11,170 INFO root: diabetes fetched; so far 4581 calls, $0.1106.
+2026-12-23 19:35:22,624 INFO btl.tdm: TDM german/test: 300 rows (0 cached) in 11.4 s.
+2026-12-23 19:35:26,425 INFO btl.tdm: TDM german/train: 128 rows (0 cached) in 3.8 s.
+2026-12-23 19:35:29,531 INFO btl.tdm: TDM german/train: 128 rows (26 cached) in 3.1 s.
+2026-12-23 19:35:32,243 INFO btl.tdm: TDM german/train: 128 rows (35 cached) in 2.7 s.
+2026-12-23 19:35:32,244 INFO root: german fetched; so far 5204 calls, $0.1294.
+2026-12-23 19:35:32,306 INFO btl.tdm: TDM heart/test: 276 rows (276 cached) in 0.0 s.
+2026-12-23 19:35:32,324 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:35:32,341 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:35:32,356 INFO btl.tdm: TDM heart/train: 128 rows (128 cached) in 0.0 s.
+2026-12-23 19:35:32,356 INFO root: heart fetched; so far 5204 calls, $0.1294.
+2026-12-23 19:36:28,905 INFO btl.tdm: TDM jungle/test: 2000 rows (0 cached) in 56.5 s.
+2026-12-23 19:36:33,091 INFO btl.tdm: TDM jungle/train: 128 rows (0 cached) in 4.2 s.
+2026-12-23 19:36:36,825 INFO btl.tdm: TDM jungle/train: 128 rows (0 cached) in 3.7 s.
+2026-12-23 19:36:40,653 INFO btl.tdm: TDM jungle/train: 128 rows (0 cached) in 3.8 s.
+2026-12-23 19:36:40,654 INFO root: jungle fetched; so far 7588 calls, $0.1625.
+2026-12-23 19:37:36,259 INFO btl.tdm: TDM telco/test: 2000 rows (3 cached) in 55.5 s.
+2026-12-23 19:37:39,997 INFO btl.tdm: TDM telco/train: 128 rows (0 cached) in 3.7 s.
+2026-12-23 19:37:43,611 INFO btl.tdm: TDM telco/train: 128 rows (5 cached) in 3.6 s.
+2026-12-23 19:37:47,614 INFO btl.tdm: TDM telco/train: 128 rows (4 cached) in 4.0 s.
+2026-12-23 19:37:47,615 INFO root: telco fetched; so far 9960 calls, $0.2190.
+2026-12-23 19:37:54,919 INFO btl.tdm: TDM titanic/test: 268 rows (14 cached) in 7.3 s.
+2026-12-23 19:37:58,387 INFO btl.tdm: TDM titanic/train: 128 rows (17 cached) in 3.5 s.
+2026-12-23 19:38:01,364 INFO btl.tdm: TDM titanic/train: 128 rows (31 cached) in 3.0 s.
+2026-12-23 19:38:03,611 INFO btl.tdm: TDM titanic/train: 128 rows (58 cached) in 2.2 s.
+2026-12-23 19:38:03,612 INFO root: titanic fetched; so far 10492 calls, $0.2270.
+2026-12-23 19:38:57,314 INFO btl.tdm: TDM brazil/test: 2000 rows (0 cached) in 53.7 s.
+2026-12-23 19:39:01,198 INFO btl.tdm: TDM brazil/train: 128 rows (0 cached) in 3.9 s.
+2026-12-23 19:39:04,850 INFO btl.tdm: TDM brazil/train: 128 rows (1 cached) in 3.6 s.
+2026-12-23 19:39:08,157 INFO btl.tdm: TDM brazil/train: 128 rows (10 cached) in 3.3 s.
+2026-12-23 19:39:08,157 INFO root: brazil fetched; so far 12865 calls, $0.2741.
+2026-12-23 19:40:02,277 INFO btl.tdm: TDM football/test: 2000 rows (0 cached) in 54.1 s.
+2026-12-23 19:40:06,212 INFO btl.tdm: TDM football/train: 128 rows (0 cached) in 3.9 s.
+2026-12-23 19:40:09,841 INFO btl.tdm: TDM football/train: 128 rows (1 cached) in 3.6 s.
+2026-12-23 19:40:43,353 INFO btl.tdm: TDM football/train: 128 rows (1 cached) in 33.5 s.
+2026-12-23 19:40:43,354 INFO root: football fetched; so far 15247 calls, $0.3159.
+2026-12-23 19:41:38,621 INFO btl.tdm: TDM gbroads/test: 2000 rows (7 cached) in 55.1 s.
+2026-12-23 19:41:42,369 INFO btl.tdm: TDM gbroads/train: 128 rows (0 cached) in 3.7 s.
+2026-12-23 19:41:46,282 INFO btl.tdm: TDM gbroads/train: 128 rows (0 cached) in 3.9 s.
+2026-12-23 19:41:50,487 INFO btl.tdm: TDM gbroads/train: 128 rows (4 cached) in 4.2 s.
+2026-12-23 19:41:50,487 INFO root: gbroads fetched; so far 17620 calls, $0.3795.
+2026-12-23 19:42:23,279 INFO btl.tdm: TDM gplay/test: 1233 rows (106 cached) in 32.8 s.
+2026-12-23 19:42:26,500 INFO btl.tdm: TDM gplay/train: 128 rows (17 cached) in 3.2 s.
+2026-12-23 19:42:29,646 INFO btl.tdm: TDM gplay/train: 128 rows (34 cached) in 3.1 s.
+2026-12-23 19:42:33,102 INFO btl.tdm: TDM gplay/train: 128 rows (26 cached) in 3.5 s.
+2026-12-23 19:42:33,102 INFO root: gplay fetched; so far 19054 calls, $0.4083.
+2026-12-23 19:43:21,157 INFO btl.tdm: TDM nhanes/test: 1750 rows (0 cached) in 48.0 s.
+2026-12-23 19:43:25,160 INFO btl.tdm: TDM nhanes/train: 128 rows (0 cached) in 4.0 s.
+2026-12-23 19:43:29,320 INFO btl.tdm: TDM nhanes/train: 128 rows (3 cached) in 4.2 s.
+2026-12-23 19:43:32,756 INFO btl.tdm: TDM nhanes/train: 128 rows (9 cached) in 3.4 s.
+2026-12-23 19:43:32,756 INFO root: nhanes fetched; so far 21176 calls, $0.4631.
+2026-12-23 19:44:25,290 INFO btl.tdm: TDM pakwheels/test: 2000 rows (6 cached) in 52.5 s.
+2026-12-23 19:44:28,952 INFO btl.tdm: TDM pakwheels/train: 128 rows (2 cached) in 3.7 s.
+2026-12-23 19:44:32,990 INFO btl.tdm: TDM pakwheels/train: 128 rows (3 cached) in 4.0 s.
+2026-12-23 19:44:36,940 INFO btl.tdm: TDM pakwheels/train: 128 rows (8 cached) in 3.9 s.
+2026-12-23 19:44:36,941 INFO root: pakwheels fetched; so far 23541 calls, $0.5134.
+2026-12-23 19:44:46,457 INFO btl.tdm: TDM recalls/test: 337 rows (0 cached) in 9.5 s.
+2026-12-23 19:44:50,601 INFO btl.tdm: TDM recalls/train: 128 rows (0 cached) in 4.1 s.
+2026-12-23 19:44:55,266 INFO btl.tdm: TDM recalls/train: 128 rows (16 cached) in 4.7 s.
+2026-12-23 19:44:58,539 INFO btl.tdm: TDM recalls/train: 128 rows (40 cached) in 3.3 s.
+2026-12-23 19:44:58,539 INFO root: recalls fetched; so far 24206 calls, $0.5327.
+2026-12-23 19:45:02,442 INFO btl.tdm: TDM smartphone/test: 104 rows (0 cached) in 3.9 s.
+2026-12-23 19:45:08,011 INFO btl.tdm: TDM smartphone/train: 128 rows (0 cached) in 5.6 s.
+2026-12-23 19:45:10,080 INFO btl.tdm: TDM smartphone/train: 128 rows (70 cached) in 2.1 s.
+2026-12-23 19:45:11,275 INFO btl.tdm: TDM smartphone/train: 128 rows (97 cached) in 1.2 s.
+2026-12-23 19:45:11,276 INFO root: smartphone fetched; so far 24527 calls, $0.5442.
+2026-12-23 19:46:52,160 INFO btl.tdm: TDM stackoverflow/test: 2000 rows (0 cached) in 100.8 s.
+2026-12-23 19:46:58,369 INFO btl.tdm: TDM stackoverflow/train: 128 rows (0 cached) in 6.2 s.
+2026-12-23 19:47:04,338 INFO btl.tdm: TDM stackoverflow/train: 128 rows (0 cached) in 6.0 s.
+2026-12-23 19:47:10,338 INFO btl.tdm: TDM stackoverflow/train: 128 rows (4 cached) in 6.0 s.
+2026-12-23 19:47:10,339 INFO root: stackoverflow fetched; so far 26907 calls, $0.6231.
+2026-12-23 19:47:49,115 INFO btl.tdm: TDM steam/test: 877 rows (2 cached) in 38.7 s.
+2026-12-23 19:47:55,132 INFO btl.tdm: TDM steam/train: 128 rows (0 cached) in 6.0 s.
+2026-12-23 19:48:00,795 INFO btl.tdm: TDM steam/train: 128 rows (3 cached) in 5.7 s.
+2026-12-23 19:48:05,893 INFO btl.tdm: TDM steam/train: 128 rows (15 cached) in 5.1 s.
+2026-12-23 19:48:05,893 INFO root: steam fetched; so far 28148 calls, $0.6482.
+2026-12-23 19:49:10,151 INFO btl.tdm: TDM tokyo/test: 1523 rows (18 cached) in 64.2 s.
+2026-12-23 19:49:15,626 INFO btl.tdm: TDM tokyo/train: 128 rows (4 cached) in 5.5 s.
+2026-12-23 19:49:21,163 INFO btl.tdm: TDM tokyo/train: 128 rows (7 cached) in 5.5 s.
+2026-12-23 19:49:26,634 INFO btl.tdm: TDM tokyo/train: 128 rows (11 cached) in 5.5 s.
+2026-12-23 19:49:26,634 INFO root: tokyo fetched; so far 30015 calls, $0.6908.
+2026-12-23 19:52:17,038 WARNING btl.tdm: TDM request failed (connection error (ReadTimeout)); retrying in 1.0 s.
+2026-12-23 19:52:18,604 INFO btl.tdm: TDM yrbs/test: 2000 rows (8 cached) in 171.9 s.
+2026-12-23 19:52:24,577 INFO btl.tdm: TDM yrbs/train: 128 rows (1 cached) in 6.0 s.
+2026-12-23 19:52:30,184 INFO btl.tdm: TDM yrbs/train: 128 rows (7 cached) in 5.6 s.
+2026-12-23 19:52:35,983 INFO btl.tdm: TDM yrbs/train: 128 rows (5 cached) in 5.8 s.
+2026-12-23 19:52:35,983 INFO root: yrbs fetched; so far 32378 calls, $0.7596.
+2026-12-23 19:52:35,984 INFO root: TDM API calls: 32378, reported cost: 0.759577 credits.

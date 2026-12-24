@@ -22,6 +22,7 @@ class ExperimentConfig:
     weight_grid: tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0)
     threshold_grid: tuple[float, ...] = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
     cascade_mix: float = 0.5
+    tdm_feature: bool = True  # also train the classifiers with the TDM probabilities as features
 
     # Recalibration of the TDM on budget rows (extension beyond the plan).
     # "identity": temperature + bias shrunk towards the raw TDM; "logistic": L2 logistic regression.
